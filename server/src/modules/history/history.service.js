@@ -177,6 +177,9 @@ export async function rerunTest(userId, testRunId) {
       method: originalRun.configuration.method,
       endpoint: originalRun.configuration.endpoint,
       headers: originalRun.configuration.headers || {},
+      secretHeaders: originalRun.configuration.secretHeaders || [],
+      secretQueryNames: originalRun.configuration.secretQueryNames || [],
+      responseChecks: originalRun.configuration.responseChecks || [],
       body: originalRun.configuration.body || null,
       vus: originalRun.configuration.vus,
       duration: originalRun.configuration.duration,
@@ -193,7 +196,7 @@ export async function rerunTest(userId, testRunId) {
     },
   });
 
-  return newTestRun.toJSON();
+  return sanitizeTestRun(newTestRun.toJSON());
 }
 
 /**

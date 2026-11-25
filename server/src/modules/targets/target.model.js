@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { protectHeaderValue } from '../../shared/utils/secretVault.js';
 
 const headerSchema = new mongoose.Schema(
   {
@@ -72,6 +73,12 @@ const targetSchema = new mongoose.Schema(
     },
   }
 );
+
+targetSchema.pre('validate', function () {
+  for (const header of this.defaultHeaders || []) {
+    header.value = protectHeaderValue(header.key, header.value, header.isSecret);
+  }
+});
 
 // Compound index for user targets listing
 targetSchema.index({ owner: 1, createdAt: -1 });

@@ -3,11 +3,13 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import TestRun, { TEST_RUN_STATUS } from '../modules/tests/testRun.model.js';
 import { checkK6Installed } from './k6Detector.js';
-import { buildK6Script } from './scriptBuilder.js';
+import { buildK6Script, buildTargetUrl } from './scriptBuilder.js';
 import { parseK6Summary } from './summaryParser.js';
 import { evaluateThresholds } from '../modules/results/results.service.js';
 import processManager from './processManager.js';
 import { BadRequestError, NotFoundError } from '../shared/errors/AppError.js';
+import { validateTargetUrl } from '../shared/utils/ssrfFilter.js';
+import { URL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -86,6 +88,15 @@ export async function executeTestRun(testRunId) {
   const summaryPath = path.join(runDir, 'summary.json');
 
   try {
+    const requestUrl = buildTargetUrl(
+      testRun.configuration.targetSnapshot.baseUrl,
+      testRun.configuration.endpoint
+    );
+    const destination = await validateTargetUrl(requestUrl);
+    const parsedTargetUrl = new URL(requestUrl);
+    testRun.configuration.targetSnapshot.host = parsedTargetUrl.hostname.replace(/^\[|\]$/g, '');
+    testRun.configuration.targetSnapshot.resolvedAddress = destination.resolvedAddresses[0];
+    await testRun.save();
     const scriptContent = buildK6Script(testRun.configuration);
     fs.writeFileSync(scriptPath, scriptContent, 'utf8');
   } catch (err) {
@@ -200,6 +211,10 @@ export async function executeTestRun(testRunId) {
     if (fs.existsSync(summaryPath)) {
       const summaryContent = fs.readFileSync(summaryPath, 'utf8');
       const normalizedMetrics = parseK6Summary(summaryContent);
+      if (currentDoc.configuration?.responseChecks?.length) {
+        normalizedMetrics.validationPassed = normalizedMetrics.checksPassed + normalizedMetrics.checksFailed > 0
+          && normalizedMetrics.checksFailed === 0;
+      }
 
       // If 0 requests occurred and k6 exited non-zero or with connection errors
       if (normalizedMetrics.totalRequests === 0 || normalizedMetrics.networkErrors > 0 && normalizedMetrics.successfulRequests === 0) {

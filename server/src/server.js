@@ -4,6 +4,7 @@ import env from './config/env.js';
 import { connectDatabase, disconnectDatabase } from './config/database.js';
 import { reconcileInterruptedRuns } from './load-testing/reconciler.js';
 import { cleanupAllProcesses } from './load-testing/processManager.js';
+import { migrateLegacyCredentials } from './modules/auth/credentialMigration.js';
 
 const PORT = env.PORT || 5000;
 const DEMO_PORT = env.DEMO_PORT || 5001;
@@ -11,6 +12,10 @@ const DEMO_PORT = env.DEMO_PORT || 5001;
 // Attempt database connection on startup and reconcile interrupted runs
 connectDatabase()
   .then(async () => {
+    const migrated = await migrateLegacyCredentials();
+    if (migrated.targetsUpdated || migrated.testRunsUpdated) {
+      console.log(`[APIForge Security] Encrypted legacy credentials in ${migrated.targetsUpdated} target(s) and ${migrated.testRunsUpdated} test run(s).`);
+    }
     await reconcileInterruptedRuns();
   })
   .catch((err) => {

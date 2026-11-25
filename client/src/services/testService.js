@@ -37,6 +37,11 @@ export async function createTestRun(config) {
   return response?.data;
 }
 
+export async function executeApiRequest(config) {
+  const response = await apiClient.post('/tests/execute', config);
+  return response?.data;
+}
+
 /**
  * Cancel an active or queued test run.
  *
@@ -107,6 +112,7 @@ export default {
   getTestRuns,
   getTestRunById,
   createTestRun,
+  executeApiRequest,
   cancelTestRun,
   deleteTestRun,
   startTestRun,

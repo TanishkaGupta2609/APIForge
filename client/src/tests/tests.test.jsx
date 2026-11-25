@@ -107,10 +107,30 @@ describe('Frontend TestRunsPage Component & Lifecycle Integration', () => {
     const configBtn = screen.getByRole('button', { name: /configure new test/i });
     fireEvent.click(configBtn);
 
-    expect(screen.getByText('Configure New Load Test')).toBeInTheDocument();
+    expect(screen.getByText('API Playground · Configure Load Test')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('e.g. Checkout Peak Spike')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /queue & launch test/i })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /fill demo preset/i })).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText('Authentication'), { target: { value: 'bearer' } });
+    expect(screen.getByLabelText('Bearer token')).toHaveAttribute('type', 'password');
+    fireEvent.change(screen.getByLabelText('Authentication'), { target: { value: 'api_key' } });
+    expect(screen.getByLabelText('Key value')).toHaveAttribute('type', 'password');
+    expect(screen.getByLabelText('Location')).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Authentication'), { target: { value: 'basic' } });
+    expect(screen.getByLabelText('Username')).toBeInTheDocument();
+    expect(screen.getByLabelText('Password')).toHaveAttribute('type', 'password');
+
+    fireEvent.change(screen.getByDisplayValue('GET'), { target: { value: 'POST' } });
+    fireEvent.change(screen.getByLabelText('Request body format'), { target: { value: 'form' } });
+    expect(screen.getByLabelText('Form field name 1')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /add form field/i })).toBeInTheDocument();
+    fireEvent.change(screen.getByLabelText('Request body format'), { target: { value: 'multipart' } });
+    expect(screen.getByText(/text fields only; file uploads are not supported/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /add check/i }));
+    expect(screen.getByLabelText('Expected status 1')).toHaveValue(200);
+    fireEvent.change(screen.getByLabelText('Response check type 1'), { target: { value: 'body_contains' } });
+    expect(screen.getByLabelText('Expected body text 1')).toBeInTheDocument();
   });
 
   it('triggers real k6 execution when Start k6 Run is clicked on queued run', async () => {

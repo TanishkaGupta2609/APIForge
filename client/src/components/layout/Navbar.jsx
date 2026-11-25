@@ -1,19 +1,11 @@
 import { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { Activity, Menu, X, ArrowRight, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 
 export function Navbar({ serverStatus = 'online' }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
   const { user, isAuthenticated } = useAuth();
-
-  const navLinks = [
-    { name: 'Features', href: '#features' },
-    { name: 'Architecture', href: '#architecture' },
-    { name: 'How It Works', href: '#workflow' },
-    { name: 'Demo API', href: '/demo' },
-  ];
 
   return (
     <nav className="border-b border-slate-800 bg-slate-950/80 backdrop-blur-md sticky top-0 z-40">
@@ -34,31 +26,6 @@ export function Navbar({ serverStatus = 'online' }) {
               <p className="text-[10px] text-slate-400 font-medium">Load-Testing Platform</p>
             </div>
           </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center gap-8">
-            {navLinks.map((link) => (
-              link.href.startsWith('#') ? (
-                <a
-                  key={link.name}
-                  href={link.href}
-                  className="text-xs font-medium text-slate-400 hover:text-white transition"
-                >
-                  {link.name}
-                </a>
-              ) : (
-                <Link
-                  key={link.name}
-                  to={link.href}
-                  className={`text-xs font-medium transition ${
-                    location.pathname === link.href ? 'text-indigo-400' : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  {link.name}
-                </Link>
-              )
-            ))}
-          </div>
 
           {/* Action CTAs */}
           <div className="hidden md:flex items-center gap-3">
@@ -115,27 +82,6 @@ export function Navbar({ serverStatus = 'online' }) {
       {/* Mobile Menu */}
       {mobileMenuOpen && (
         <div className="md:hidden border-t border-slate-800 bg-slate-950 px-4 pt-3 pb-5 space-y-3">
-          {navLinks.map((link) => (
-            link.href.startsWith('#') ? (
-              <a
-                key={link.name}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-medium text-slate-300 hover:text-white py-1.5"
-              >
-                {link.name}
-              </a>
-            ) : (
-              <Link
-                key={link.name}
-                to={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="block text-sm font-medium text-slate-300 hover:text-white py-1.5"
-              >
-                {link.name}
-              </Link>
-            )
-          ))}
           <div className="pt-2 border-t border-slate-800 flex flex-col gap-2">
             {!isAuthenticated ? (
               <>

@@ -11,7 +11,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
   const [targets, setTargets] = useState([]);
   const [isLoadingTargets, setIsLoadingTargets] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSending, setIsSending] = useState(false);
   const [error, setError] = useState(null);
+  const [preview, setPreview] = useState(null);
 
   // Form states
   const [targetId, setTargetId] = useState('');
@@ -20,6 +22,20 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
   const [endpoint, setEndpoint] = useState('/api/ping');
   const [headers, setHeaders] = useState([{ key: 'Content-Type', value: 'application/json' }]);
   const [body, setBody] = useState('');
+  const [bodyFormat, setBodyFormat] = useState('json');
+  const [formBody, setFormBody] = useState([{ key: '', value: '' }]);
+  const [multipartBoundary] = useState(() => `----ApiForge${globalThis.crypto?.randomUUID?.().replaceAll('-', '') || `${Date.now()}${Math.random().toString(16).slice(2)}`}`);
+  const [queryParams, setQueryParams] = useState([{ key: '', value: '' }]);
+  const [timeoutMs, setTimeoutMs] = useState(30000);
+  const [authType, setAuthType] = useState('none');
+  const [bearerToken, setBearerToken] = useState('');
+  const [apiKeyName, setApiKeyName] = useState('X-API-Key');
+  const [apiKeyValue, setApiKeyValue] = useState('');
+  const [apiKeyLocation, setApiKeyLocation] = useState('header');
+  const [basicUsername, setBasicUsername] = useState('');
+  const [basicPassword, setBasicPassword] = useState('');
+  const [customAuthName, setCustomAuthName] = useState('X-Authorization');
+  const [customAuthValue, setCustomAuthValue] = useState('');
   const [vus, setVus] = useState(10);
   const [duration, setDuration] = useState(30);
   const [rampUpDuration, setRampUpDuration] = useState(5);
@@ -27,6 +43,7 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
   const [showThresholds, setShowThresholds] = useState(false);
   const [p95Threshold, setP95Threshold] = useState('');
   const [failedRateThreshold, setFailedRateThreshold] = useState('');
+  const [responseChecks, setResponseChecks] = useState([]);
 
   const loadTargets = useCallback(async () => {
     setIsLoadingTargets(true);
@@ -65,6 +82,153 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
     setHeaders(updated);
   };
 
+  const updateQueryParam = (index, field, value) => {
+    setQueryParams((current) => current.map((param, i) => i === index ? { ...param, [field]: value } : param));
+  };
+
+  const updateFormBody = (index, field, value) => {
+    setFormBody((current) => current.map((param, i) => i === index ? { ...param, [field]: value } : param));
+  };
+
+  const updateResponseCheck = (index, field, value) => {
+    setResponseChecks((current) => current.map((item, i) => i === index ? { ...item, [field]: value } : item));
+  };
+
+  const changeResponseCheckType = (index, type) => {
+    const defaults = {
+      status: { type, expectedStatus: 200 },
+      duration: { type, maxDurationMs: 500 },
+      body_contains: { type, value: '' },
+      json_field_equals: { type, path: '', expectedValue: '' },
+      header_contains: { type, headerName: '', value: '' },
+    };
+    setResponseChecks((current) => current.map((item, i) => i === index ? defaults[type] : item));
+  };
+
+  const makeRequestBody = () => {
+    const fields = formBody.filter(({ key }) => key.trim());
+    if (bodyFormat === 'form') {
+      return new globalThis.URLSearchParams(fields.map(({ key, value }) => [key.trim(), value])).toString();
+    }
+    if (bodyFormat === 'multipart') {
+      return fields.map(({ key, value }) => {
+        const safeName = key.trim().replaceAll('\\', '\\\\').replaceAll('"', '\\"');
+        return `--${multipartBoundary}\r\nContent-Disposition: form-data; name="${safeName}"\r\n\r\n${value}\r\n`;
+      }).join('') + `--${multipartBoundary}--\r\n`;
+    }
+    return body;
+  };
+
+  const validateRequestBody = () => {
+    if (bodyFormat === 'json' && body.trim()) {
+      try { JSON.parse(body); } catch (parseError) { return `Invalid JSON body: ${parseError.message}`; }
+    }
+    if (bodyFormat === 'multipart' && formBody.some(({ key }) => /[\r\n]/.test(key))) {
+      return 'Multipart field names cannot contain line breaks.';
+    }
+    return null;
+  };
+
+  const makeEndpoint = () => {
+    const query = queryParams
+      .filter(({ key }) => key.trim())
+      .map(({ key, value }) => `${encodeURIComponent(key.trim())}=${encodeURIComponent(value)}`);
+    if (authType === 'api_key' && apiKeyLocation === 'query' && apiKeyName.trim()) {
+      query.push(`${encodeURIComponent(apiKeyName.trim())}=${encodeURIComponent(apiKeyValue)}`);
+    }
+    return query.length
+      ? `${endpoint.trim()}${endpoint.includes('?') ? '&' : '?'}${query.join('&')}`
+      : endpoint.trim();
+  };
+
+  const makeHeaders = () => {
+    const result = {};
+    headers.forEach(({ key, value }) => { if (key.trim()) result[key.trim()] = value; });
+    if (authType === 'bearer' && bearerToken) result.Authorization = `Bearer ${bearerToken}`;
+    if (authType === 'api_key' && apiKeyLocation === 'header' && apiKeyName.trim()) result[apiKeyName.trim()] = apiKeyValue;
+    if (authType === 'basic' && (basicUsername || basicPassword)) {
+      const bytes = new globalThis.TextEncoder().encode(`${basicUsername}:${basicPassword}`);
+      const binary = Array.from(bytes, (byte) => String.fromCharCode(byte)).join('');
+      result.Authorization = `Basic ${globalThis.btoa(binary)}`;
+    }
+    if (authType === 'custom_header' && customAuthName.trim()) result[customAuthName.trim()] = customAuthValue;
+    if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(method)) {
+      const contentType = Object.keys(result).find((key) => key.toLowerCase() === 'content-type');
+      if (contentType && (['application/json', 'text/plain', 'application/x-www-form-urlencoded'].includes(result[contentType]) || result[contentType].toLowerCase().startsWith('multipart/form-data'))) {
+        result[contentType] = bodyFormat === 'multipart' ? `multipart/form-data; boundary=${multipartBoundary}` : bodyFormat === 'form' ? 'application/x-www-form-urlencoded' : bodyFormat === 'raw' ? 'text/plain' : 'application/json';
+      }
+    }
+    return result;
+  };
+
+  const makeSecretHeaders = () => {
+    if (authType === 'bearer' || authType === 'basic') return ['Authorization'];
+    if (authType === 'api_key' && apiKeyLocation === 'header' && apiKeyName.trim()) return [apiKeyName.trim()];
+    if (authType === 'custom_header' && customAuthName.trim()) return [customAuthName.trim()];
+    return [];
+  };
+
+  const makeSecretQueryNames = () => authType === 'api_key' && apiKeyLocation === 'query' && apiKeyName.trim()
+    ? [apiKeyName.trim()]
+    : [];
+
+  const makeDisplayEndpoint = () => {
+    if (authType !== 'api_key' || apiKeyLocation !== 'query' || !apiKeyName.trim()) return makeEndpoint();
+    const actual = `${encodeURIComponent(apiKeyName.trim())}=${encodeURIComponent(apiKeyValue)}`;
+    const masked = `${encodeURIComponent(apiKeyName.trim())}=%5BREDACTED%5D`;
+    return makeEndpoint().replace(actual, masked);
+  };
+
+  const validateAuthentication = () => {
+    if (authType === 'bearer' && !bearerToken.trim()) return 'Enter a bearer token or choose No Authentication.';
+    if (authType === 'api_key' && (!apiKeyName.trim() || !apiKeyValue)) return 'Enter the API key name and value.';
+    if (authType === 'basic' && (!basicUsername || !basicPassword)) return 'Enter both the Basic Auth username and password.';
+    if (authType === 'custom_header' && (!customAuthName.trim() || !customAuthValue)) return 'Enter the custom auth header name and value.';
+    return null;
+  };
+
+  const handleClose = () => {
+    setBearerToken('');
+    setApiKeyValue('');
+    setBasicUsername('');
+    setBasicPassword('');
+    setCustomAuthValue('');
+    setAuthType('none');
+    setPreview(null);
+    onClose();
+  };
+
+  const handleSendRequest = async () => {
+    setError(null);
+    setPreview(null);
+    if (!targetId) return setError('Select a saved API target before sending a request.');
+    const authError = validateAuthentication();
+    if (authError) return setError(authError);
+    if (!endpoint.startsWith('/') || endpoint.startsWith('//') || endpoint.includes('://')) {
+      return setError('Endpoint must be a relative path beginning with a single slash.');
+    }
+    const bodyError = validateRequestBody();
+    if (bodyError) return setError(bodyError);
+    setIsSending(true);
+    try {
+      const result = await testService.executeApiRequest({
+        targetId,
+        method,
+        endpoint: makeEndpoint(),
+        headers: makeHeaders(),
+        secretHeaders: makeSecretHeaders(),
+        secretQueryNames: makeSecretQueryNames(),
+        body: ['GET', 'HEAD'].includes(method) ? null : makeRequestBody() || null,
+        timeoutMs: Math.min(30000, Math.max(1000, Number(timeoutMs))),
+      });
+      setPreview(result);
+    } catch (requestError) {
+      setError(requestError?.message || 'Request failed. Check the target and request configuration.');
+    } finally {
+      setIsSending(false);
+    }
+  };
+
   const fillDemoConfig = () => {
     setName('Demo Sandbox Baseline Benchmark');
     setMethod('GET');
@@ -86,6 +250,12 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
       return;
     }
 
+    const authError = validateAuthentication();
+    if (authError) {
+      setError(authError);
+      return;
+    }
+
     if (!endpoint.startsWith('/')) {
       setError('Endpoint path must start with a forward slash (e.g. /api/users).');
       return;
@@ -97,12 +267,7 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
     }
 
     // Build headers object
-    const headersMap = {};
-    headers.forEach(({ key, value }) => {
-      if (key.trim()) {
-        headersMap[key.trim()] = value;
-      }
-    });
+    const headersMap = makeHeaders();
 
     // Build thresholds object
     const thresholds = {};
@@ -113,13 +278,22 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
       thresholds.httpReqFailedRate = Number(failedRateThreshold);
     }
 
+    const requestEndpoint = makeEndpoint();
+
+    const bodyError = validateRequestBody();
+    if (bodyError) { setError(bodyError); return; }
+
     const payload = {
       targetId,
       name: name.trim() || `Test-${method}-${endpoint}`,
       method,
-      endpoint: endpoint.trim(),
+      endpoint: requestEndpoint,
       headers: headersMap,
-      body: ['POST', 'PUT', 'PATCH'].includes(method) && body.trim() ? body.trim() : null,
+      secretHeaders: makeSecretHeaders(),
+      secretQueryNames: makeSecretQueryNames(),
+      responseChecks,
+      body: ['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && makeRequestBody().trim() ? makeRequestBody() : null,
+      timeoutMs: Number(timeoutMs),
       vus: Number(vus),
       duration: Number(duration),
       rampUpDuration: Number(rampUpDuration),
@@ -131,7 +305,7 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
     try {
       const createdRun = await testService.createTestRun(payload);
       if (onTestCreated) onTestCreated(createdRun);
-      onClose();
+      handleClose();
     } catch (err) {
       setError(err?.message || 'Failed to create and queue test run.');
     } finally {
@@ -145,9 +319,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
   return (
     <Modal
       isOpen={isOpen}
-      onClose={onClose}
-      title="Configure New Load Test"
-      description="Define synthetic workload parameters and virtual user ramp-up profiles"
+      onClose={handleClose}
+      title="API Playground · Configure Load Test"
+      description="Build an HTTP request, then run it with a controlled k6 workload"
       maxWidth="max-w-2xl"
     >
       <form onSubmit={handleSubmit} className="space-y-5">
@@ -231,6 +405,8 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
               <option value="PUT">PUT</option>
               <option value="PATCH">PATCH</option>
               <option value="DELETE">DELETE</option>
+              <option value="HEAD">HEAD</option>
+              <option value="OPTIONS">OPTIONS</option>
             </select>
           </div>
 
@@ -246,6 +422,20 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
             />
           </div>
         </div>
+
+        <section className="space-y-2">
+          <div className="flex items-center justify-between">
+            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Query Parameters</label>
+            <button type="button" onClick={() => setQueryParams([...queryParams, { key: '', value: '' }])} className="text-xs text-indigo-400">+ Add parameter</button>
+          </div>
+          {queryParams.map((param, index) => (
+            <div key={index} className="flex gap-2">
+              <input aria-label={`Query parameter name ${index + 1}`} placeholder="Name" value={param.key} onChange={(e) => updateQueryParam(index, 'key', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
+              <input aria-label={`Query parameter value ${index + 1}`} placeholder="Value" value={param.value} onChange={(e) => updateQueryParam(index, 'value', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
+              {queryParams.length > 1 && <button type="button" aria-label="Remove query parameter" onClick={() => setQueryParams(queryParams.filter((_, i) => i !== index))} className="text-slate-400 hover:text-rose-400">×</button>}
+            </div>
+          ))}
+        </section>
 
         {/* Request Headers */}
         <div>
@@ -272,7 +462,8 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                   className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
                 />
                 <input
-                  type="text"
+                  type={/(auth|cookie|api[-_]key|secret|token|password)/i.test(hdr.key) ? 'password' : 'text'}
+                  autoComplete="new-password"
                   placeholder="Value (e.g. Bearer token)"
                   value={hdr.value}
                   onChange={(e) => handleHeaderChange(idx, 'value', e.target.value)}
@@ -291,21 +482,85 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           </div>
         </div>
 
-        {/* Request Body (For POST, PUT, PATCH) */}
-        {['POST', 'PUT', 'PATCH'].includes(method) && (
+        <section className="space-y-3 rounded-lg border border-slate-800 bg-slate-950/50 p-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Request Body (JSON)
-            </label>
-            <textarea
+            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" htmlFor="auth-type">Authentication</label>
+            <select id="auth-type" value={authType} onChange={(e) => setAuthType(e.target.value)} className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+              <option value="none">No Authentication</option>
+              <option value="bearer">Bearer Token</option>
+              <option value="api_key">API Key</option>
+              <option value="basic">Basic Authentication</option>
+              <option value="custom_header">Custom Authorization Header</option>
+            </select>
+          </div>
+
+          {authType === 'bearer' && <Input label="Bearer token" type="password" autoComplete="new-password" value={bearerToken} onChange={(e) => setBearerToken(e.target.value)} />}
+
+          {authType === 'api_key' && (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+              <Input label="Key name" value={apiKeyName} onChange={(e) => setApiKeyName(e.target.value)} />
+              <Input label="Key value" type="password" autoComplete="new-password" value={apiKeyValue} onChange={(e) => setApiKeyValue(e.target.value)} />
+              <div>
+                <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="api-key-location">Location</label>
+                <select id="api-key-location" value={apiKeyLocation} onChange={(e) => setApiKeyLocation(e.target.value)} className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                  <option value="header">Header</option><option value="query">Query parameter</option>
+                </select>
+              </div>
+            </div>
+          )}
+
+          {authType === 'basic' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <Input label="Username" autoComplete="username" value={basicUsername} onChange={(e) => setBasicUsername(e.target.value)} />
+              <Input label="Password" type="password" autoComplete="new-password" value={basicPassword} onChange={(e) => setBasicPassword(e.target.value)} />
+            </div>
+          )}
+
+          {authType === 'custom_header' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+              <Input label="Header name" value={customAuthName} onChange={(e) => setCustomAuthName(e.target.value)} />
+              <Input label="Header value" type="password" autoComplete="new-password" value={customAuthValue} onChange={(e) => setCustomAuthValue(e.target.value)} />
+            </div>
+          )}
+          <p className="text-[10px] text-slate-500">Auth values stay in this form, are encrypted before load-test storage, and are masked in history. OAuth 2.0 is not available yet.</p>
+        </section>
+
+        {/* Request Body (For POST, PUT, PATCH) */}
+        {['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && (
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Request Body</label>
+              <select aria-label="Request body format" value={bodyFormat} onChange={(e) => setBodyFormat(e.target.value)} className="rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-slate-100">
+                <option value="json">JSON</option><option value="raw">Raw text</option><option value="form">Form URL-encoded</option><option value="multipart">Multipart form data</option>
+              </select>
+            </div>
+            {['form', 'multipart'].includes(bodyFormat) ? (
+              <div className="space-y-2">
+                {formBody.map((param, index) => (
+                  <div key={index} className="flex gap-2">
+                    <input aria-label={`Form field name ${index + 1}`} placeholder="Name" value={param.key} onChange={(e) => updateFormBody(index, 'key', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
+                    <input aria-label={`Form field value ${index + 1}`} placeholder="Value" value={param.value} onChange={(e) => updateFormBody(index, 'value', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
+                    {formBody.length > 1 && <button type="button" aria-label="Remove form field" onClick={() => setFormBody(formBody.filter((_, i) => i !== index))} className="text-slate-400 hover:text-rose-400">×</button>}
+                  </div>
+                ))}
+                <button type="button" onClick={() => setFormBody([...formBody, { key: '', value: '' }])} className="text-xs text-indigo-400">+ Add form field</button>
+                {bodyFormat === 'multipart' && <p className="text-[10px] text-slate-500">Text fields only; file uploads are not supported. The multipart boundary is generated automatically.</p>}
+              </div>
+            ) : <textarea
               rows={3}
               value={body}
               onChange={(e) => setBody(e.target.value)}
-              placeholder='{ "userId": "123", "action": "test" }'
+              placeholder={bodyFormat === 'json' ? '{ "userId": "123", "action": "test" }' : 'Enter raw request text'}
               className="w-full rounded-lg bg-slate-800 border border-slate-700 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-            />
+            />}
           </div>
         )}
+
+        <div className="max-w-xs">
+          <label className="block text-xs font-semibold text-slate-300 mb-1.5" htmlFor="request-timeout">Request timeout (seconds)</label>
+          <Input id="request-timeout" type="number" min="1" max="60" value={timeoutMs / 1000} onChange={(e) => setTimeoutMs(Number(e.target.value) * 1000)} />
+          <p className="text-[10px] text-slate-500 mt-1">Preview requests are capped at 30 seconds; load-test requests allow up to 60 seconds.</p>
+        </div>
 
         {/* Workload Sliders (VUs, Duration, Ramp-up) */}
         <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-4">
@@ -451,12 +706,35 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           )}
         </div>
 
+        <section className="border border-slate-800 rounded-lg p-3 bg-slate-900/40 space-y-2">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Response checks</h3>
+              <p className="text-[10px] text-slate-500 mt-1">Checks run against every k6 response; request and HTTP failures remain separate metrics.</p>
+            </div>
+            <button type="button" onClick={() => setResponseChecks([...responseChecks, { type: 'status', expectedStatus: 200 }])} className="text-xs text-indigo-400">+ Add check</button>
+          </div>
+          {responseChecks.map((criterion, index) => (
+            <div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr_auto] gap-2 items-center">
+              <select aria-label={`Response check type ${index + 1}`} value={criterion.type} onChange={(e) => changeResponseCheckType(index, e.target.value)} className="rounded bg-slate-800 border border-slate-700 px-2 py-1.5 text-xs text-slate-100">
+                <option value="status">Expected status</option><option value="duration">Max response time</option><option value="body_contains">Body contains</option><option value="json_field_equals">JSON field equals</option><option value="header_contains">Header contains</option>
+              </select>
+              {criterion.type === 'status' && <Input aria-label={`Expected status ${index + 1}`} type="number" min="100" max="599" value={criterion.expectedStatus} onChange={(e) => updateResponseCheck(index, 'expectedStatus', Number(e.target.value))} />}
+              {criterion.type === 'duration' && <Input aria-label={`Maximum response time ${index + 1}`} type="number" min="1" max="60000" value={criterion.maxDurationMs} onChange={(e) => updateResponseCheck(index, 'maxDurationMs', Number(e.target.value))} />}
+              {criterion.type === 'body_contains' && <Input aria-label={`Expected body text ${index + 1}`} value={criterion.value} onChange={(e) => updateResponseCheck(index, 'value', e.target.value)} />}
+              {criterion.type === 'json_field_equals' && <div className="grid grid-cols-2 gap-2"><Input aria-label={`JSON field path ${index + 1}`} placeholder="field.path" value={criterion.path} onChange={(e) => updateResponseCheck(index, 'path', e.target.value)} /><Input aria-label={`Expected JSON value ${index + 1}`} value={criterion.expectedValue} onChange={(e) => updateResponseCheck(index, 'expectedValue', e.target.value)} /></div>}
+              {criterion.type === 'header_contains' && <div className="grid grid-cols-2 gap-2"><Input aria-label={`Response header name ${index + 1}`} placeholder="Header name" value={criterion.headerName} onChange={(e) => updateResponseCheck(index, 'headerName', e.target.value)} /><Input aria-label={`Expected header value ${index + 1}`} value={criterion.value} onChange={(e) => updateResponseCheck(index, 'value', e.target.value)} /></div>}
+              <button type="button" aria-label={`Remove response check ${index + 1}`} onClick={() => setResponseChecks(responseChecks.filter((_, i) => i !== index))} className="text-xs text-slate-400 hover:text-rose-400">Remove</button>
+            </div>
+          ))}
+        </section>
+
         {/* Workload Summary Banner */}
         <div className="p-3 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center justify-between text-xs">
           <div>
             <span className="text-slate-400">Target Full URL:</span>{' '}
             <code className="text-slate-200 font-mono">
-              {selectedTarget ? `${selectedTarget.baseUrl}${endpoint}` : endpoint}
+              {selectedTarget ? `${selectedTarget.baseUrl}${makeDisplayEndpoint()}` : makeDisplayEndpoint()}
             </code>
           </div>
           <div className="text-right">
@@ -465,10 +743,27 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           </div>
         </div>
 
+        {preview && (
+          <section className="rounded-lg border border-slate-700 bg-slate-950/70 p-3 space-y-2" aria-label="Response preview">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <strong className="text-white">Response · HTTP {preview.status} {preview.statusText}</strong>
+              <span className="text-slate-400">{preview.durationMs} ms · {preview.sizeBytes} bytes</span>
+            </div>
+            {preview.redirected && <p className="text-amber-300 text-xs">Redirect received; it was not followed. Review the Location header before retrying.</p>}
+            <div className="max-h-20 overflow-auto text-[10px] text-slate-400">
+              {Object.entries(preview.headers || {}).map(([key, value]) => <div key={key}><span className="text-indigo-300">{key}:</span> {value}</div>)}
+            </div>
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-slate-900 p-2 text-xs text-slate-200">{preview.body || '(empty response body)'}</pre>
+          </section>
+        )}
+
         {/* Action Buttons */}
         <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800 sticky bottom-0 bg-slate-900/95 backdrop-blur-sm -mx-5 px-5 -mb-5 pb-5 z-10 rounded-b-xl">
-          <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
+          <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Cancel
+          </Button>
+          <Button type="button" variant="secondary" onClick={handleSendRequest} isLoading={isSending} disabled={isSubmitting || isSending}>
+            Send Request
           </Button>
           <Button
             type="submit"

@@ -125,6 +125,21 @@ export function parseK6Summary(rawInput) {
     }
   }
 
+  const checks = metrics.apiforge_response_checks || {};
+  const checksPassed = Number(checks.passes ?? checks.values?.passes ?? 0);
+  const checksFailed = Number(checks.fails ?? checks.values?.fails ?? 0);
+  const checkCount = checksPassed + checksFailed;
+  const responseCheckResults = Object.entries(metrics)
+    .map(([name, metric]) => {
+      const match = name.match(/^apiforge_response_check_(\d+)$/);
+      if (!match) return null;
+      const passed = Number(metric.passes ?? metric.values?.passes ?? 0);
+      const failed = Number(metric.fails ?? metric.values?.fails ?? 0);
+      return { index: Number(match[1]) - 1, passed, failed, allPassed: failed === 0 && passed > 0 };
+    })
+    .filter(Boolean)
+    .sort((left, right) => left.index - right.index);
+
   return {
     totalRequests,
     successfulRequests,
@@ -138,6 +153,10 @@ export function parseK6Summary(rawInput) {
     failureRate,
     networkErrors,
     statusCodeCounts,
+    checksPassed,
+    checksFailed,
+    checkFailureRate: checkCount ? Number((checksFailed / checkCount).toFixed(4)) : 0,
+    responseCheckResults,
   };
 }
 

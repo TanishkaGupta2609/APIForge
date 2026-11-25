@@ -8,6 +8,19 @@ const mongoIdSchema = z.string().refine((val) => mongoose.Types.ObjectId.isValid
   message: 'Invalid MongoDB ObjectId format',
 });
 
+const requestHeadersSchema = z.record(z.string().max(100), z.string().max(1000))
+  .refine((headers) => Object.keys(headers).length <= 50, 'Cannot exceed 50 request headers')
+  .refine((headers) => Object.keys(headers).every((key) => key.trim() && !/[\r\n]/.test(key)), 'Request header names must be valid')
+  .refine((headers) => Object.keys(headers).every((key) => !['host', 'connection', 'content-length', 'transfer-encoding', 'proxy-authorization'].includes(key.toLowerCase())), 'Transport-managed request headers cannot be set');
+
+const responseCheckSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('status'), expectedStatus: z.number().int().min(100).max(599) }),
+  z.object({ type: z.literal('duration'), maxDurationMs: z.number().positive().max(60000) }),
+  z.object({ type: z.literal('body_contains'), value: z.string().min(1).max(1000) }),
+  z.object({ type: z.literal('json_field_equals'), path: z.string().min(1).max(200), expectedValue: z.string().max(1000) }),
+  z.object({ type: z.literal('header_contains'), headerName: z.string().min(1).max(100), value: z.string().min(1).max(1000) }),
+]);
+
 /**
  * Safe bounds for load testing execution.
  * Authoritative backend constraints to prevent resource exhaustion.
@@ -35,8 +48,8 @@ export const createTestSchema = z.object({
         .trim()
         .min(2, 'Test name must be at least 2 characters')
         .max(100, 'Test name cannot exceed 100 characters'),
-      method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE'], {
-        errorMap: () => ({ message: 'Method must be one of: GET, POST, PUT, PATCH, DELETE' }),
+      method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'], {
+        errorMap: () => ({ message: 'Method must be one of: GET, POST, PUT, PATCH, DELETE, HEAD, OPTIONS' }),
       }),
       endpoint: z
         .string({ required_error: 'Endpoint path is required' })
@@ -50,16 +63,17 @@ export const createTestSchema = z.object({
         .refine((path) => !path.includes('://'), {
           message: 'Endpoint must be a relative path and cannot contain URL protocols (http://, https://)',
         }),
-      headers: z
-        .record(z.string(), z.string())
-        .optional()
-        .default({}),
+      headers: requestHeadersSchema.optional().default({}),
+      responseChecks: z.array(responseCheckSchema).max(20).optional().default([]),
+      secretHeaders: z.array(z.string().trim().min(1).max(100)).max(50).optional().default([]),
+      secretQueryNames: z.array(z.string().trim().min(1).max(100)).max(50).optional().default([]),
       body: z
         .string()
         .max(TEST_CONSTRAINTS.MAX_BODY_BYTES, 'Request body cannot exceed 64KB')
         .nullable()
         .optional()
         .default(null),
+      timeoutMs: z.number().int().min(1000).max(60000).optional().default(30000),
       vus: z
         .number({ invalid_type_error: 'Virtual users (VUs) must be a number' })
         .int('Virtual users must be an integer')
@@ -112,6 +126,22 @@ export const createTestSchema = z.object({
       message: 'Ramp-up duration must be strictly less than the total test duration',
       path: ['rampUpDuration'],
     }),
+});
+
+export const executeRequestSchema = z.object({
+  body: z.object({
+    targetId: mongoIdSchema,
+    method: z.enum(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']),
+    endpoint: z.string().trim().min(1).max(2000)
+      .refine((path) => path.startsWith('/') && !path.startsWith('//') && !path.includes('://'), {
+        message: 'Endpoint must be a relative path beginning with a single slash.',
+      }),
+    headers: requestHeadersSchema.optional().default({}),
+    body: z.string().max(TEST_CONSTRAINTS.MAX_BODY_BYTES).nullable().optional().default(null),
+    secretHeaders: z.array(z.string().trim().min(1).max(100)).max(50).optional().default([]),
+    secretQueryNames: z.array(z.string().trim().min(1).max(100)).max(50).optional().default([]),
+    timeoutMs: z.number().int().min(1000).max(30000).optional().default(10000),
+  }),
 });
 
 /**

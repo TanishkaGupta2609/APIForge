@@ -1,6 +1,8 @@
 import Target from './target.model.js';
 import { validateTargetUrl } from '../../shared/utils/ssrfFilter.js';
 import { NotFoundError } from '../../shared/errors/AppError.js';
+import { isSensitiveHeader, protectHeaderValue, revealHeaderValue } from '../../shared/utils/secretVault.js';
+import { pinnedHttpRequest } from '../../shared/utils/pinnedHttpRequest.js';
 
 /**
  * Sanitizes target object to prevent leaking secret header values.
@@ -13,11 +15,7 @@ export function sanitizeTarget(target) {
   const clone = typeof target.toJSON === 'function' ? target.toJSON() : { ...target };
   if (Array.isArray(clone.defaultHeaders)) {
     clone.defaultHeaders = clone.defaultHeaders.map((h) => {
-      const isSensitive =
-        h.isSecret ||
-        /^(authorization|cookie|set-cookie|x-api-key|api-key|secret|token|password|auth)$/i.test(
-          h.key?.trim() || ''
-        );
+      const isSensitive = isSensitiveHeader(h.key, h.isSecret);
       return {
         key: h.key,
         value: isSensitive ? '[REDACTED]' : h.value,
@@ -59,7 +57,10 @@ export async function createTarget(userId, input) {
     name: input.name.trim(),
     baseUrl: normalizedUrl,
     description: input.description || '',
-    defaultHeaders: input.defaultHeaders || [],
+    defaultHeaders: (input.defaultHeaders || []).map((header) => ({
+      ...header,
+      value: protectHeaderValue(header.key, header.value, header.isSecret),
+    })),
   });
 
   return sanitizeTarget(target);
@@ -111,7 +112,7 @@ export async function updateTarget(userId, targetId, updates) {
           return { key: h.key, value: existing.value, isSecret: true };
         }
       }
-      return h;
+      return { ...h, value: protectHeaderValue(h.key, h.value, h.isSecret) };
     });
   }
 
@@ -148,13 +149,13 @@ export async function probeTargetHealth(userId, targetId) {
   }
 
   // Pre-flight SSRF re-check
-  await validateTargetUrl(target.baseUrl);
+  const validation = await validateTargetUrl(target.baseUrl);
 
   // Prepare custom headers
   const probeHeaders = { 'User-Agent': 'APIForge-HealthProbe/1.0' };
   if (Array.isArray(target.defaultHeaders)) {
     target.defaultHeaders.forEach((h) => {
-      if (h.key && h.value) probeHeaders[h.key] = h.value;
+      if (h.key && h.value) probeHeaders[h.key] = revealHeaderValue(h.value);
     });
   }
 
@@ -165,17 +166,14 @@ export async function probeTargetHealth(userId, targetId) {
   let message = null;
 
   try {
-    const controller = new globalThis.AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000); // 5-second max probe
-
-    const response = await globalThis.fetch(target.baseUrl, {
+    const response = await pinnedHttpRequest({
+      url: target.baseUrl,
+      address: validation.resolvedAddresses[0],
       method: 'GET',
       headers: probeHeaders,
-      signal: controller.signal,
+      timeoutMs: 5000,
+      maxResponseBytes: 16 * 1024,
     });
-
-
-    clearTimeout(timeoutId);
     latencyMs = Date.now() - startTime;
     statusCode = response.status;
 
@@ -189,7 +187,9 @@ export async function probeTargetHealth(userId, targetId) {
   } catch (err) {
     latencyMs = Date.now() - startTime;
     status = 'offline';
-    message = err.name === 'AbortError' ? 'Probe timed out after 5000ms' : err.message || 'Connection failed';
+    message = err.name === 'AbortError'
+      ? 'Probe timed out after 5000ms'
+      : 'Could not connect to the target. Check its availability and TLS configuration.';
   }
 
   // Persist probe outcome

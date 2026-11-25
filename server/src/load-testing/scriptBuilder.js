@@ -1,5 +1,6 @@
 import { URL } from 'url';
 import { BadRequestError } from '../shared/errors/AppError.js';
+import { revealHeaders, revealSecret, revealSensitiveQuery } from '../shared/utils/secretVault.js';
 
 /**
  * Safely constructs and normalizes the target URL by combining base URL and endpoint.
@@ -14,7 +15,7 @@ export function buildTargetUrl(baseUrl, endpoint) {
   }
 
   const trimmedBase = baseUrl.trim();
-  const trimmedEndpoint = (endpoint || '').trim();
+  const trimmedEndpoint = revealSensitiveQuery((endpoint || '').trim());
 
   // Strip trailing slashes from base
   const cleanBase = trimmedBase.replace(/\/+$/, '');
@@ -90,7 +91,9 @@ export function buildK6Script(testConfig) {
     method = 'GET',
     endpoint = '',
     headers = {},
+    responseChecks = [],
     body = null,
+    timeoutMs = 30000,
     vus = 1,
     duration = 10,
     rampUpDuration = 0,
@@ -105,22 +108,23 @@ export function buildK6Script(testConfig) {
 
   const targetUrl = buildTargetUrl(targetSnapshot.baseUrl, endpoint);
   const normalizedMethod = String(method).toUpperCase();
-  const validMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'];
+  const validMethods = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'];
 
   if (!validMethods.includes(normalizedMethod)) {
     throw new BadRequestError(`Invalid HTTP method '${method}'. Allowed methods: ${validMethods.join(', ')}.`);
   }
 
-  const cleanHeaders = normalizeHeaders(headers);
+  const cleanHeaders = revealHeaders(normalizeHeaders(headers));
+  const requestBodyValue = revealSecret(body);
 
   // Default content-type for mutations with body if not explicitly set
-  if (body && ['POST', 'PUT', 'PATCH'].includes(normalizedMethod)) {
+  if (requestBodyValue && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(normalizedMethod)) {
     const hasContentType = Object.keys(cleanHeaders).some(
       (k) => k.toLowerCase() === 'content-type'
     );
     if (!hasContentType) {
       try {
-        JSON.parse(body);
+        JSON.parse(requestBodyValue);
         cleanHeaders['Content-Type'] = 'application/json';
       } catch {
         // Leave as is if not valid JSON
@@ -194,16 +198,22 @@ export function buildK6Script(testConfig) {
     optionsObj.thresholds = thresholdRules;
   }
 
+  if (targetSnapshot.host && targetSnapshot.resolvedAddress) {
+    optionsObj.hosts = { [targetSnapshot.host]: targetSnapshot.resolvedAddress };
+  }
+
   // Serialized constants
   const serializedOptions = JSON.stringify(optionsObj, null, 2);
   const serializedTargetUrl = JSON.stringify(targetUrl);
   const serializedMethod = JSON.stringify(normalizedMethod);
   const serializedHeaders = JSON.stringify(cleanHeaders, null, 2);
-  const serializedBody = JSON.stringify(body);
+  const serializedBody = JSON.stringify(requestBodyValue);
+  const serializedResponseChecks = JSON.stringify(Array.isArray(responseChecks) ? responseChecks : []);
 
   // Generate clean, secure script template
   return `import http from 'k6/http';
 import { check } from 'k6';
+import { Rate } from 'k6/metrics';
 
 export const options = ${serializedOptions};
 
@@ -211,31 +221,57 @@ const TARGET_URL = ${serializedTargetUrl};
 const METHOD = ${serializedMethod};
 const HEADERS = ${serializedHeaders};
 const BODY = ${serializedBody};
+const RESPONSE_CHECKS = ${serializedResponseChecks};
+const responseCheckRate = new Rate('apiforge_response_checks');
+const responseCheckRates = RESPONSE_CHECKS.map((_, index) => new Rate('apiforge_response_check_' + (index + 1)));
+const TIMEOUT = ${Math.min(60000, Math.max(1000, Number(timeoutMs) || 30000))};
+
+function getJsonPath(value, path) {
+  return path.split('.').reduce((current, key) => current == null ? undefined : current[key], value);
+}
+
+function matchesResponseCheck(response, criterion) {
+  if (criterion.type === 'status') return response.status === criterion.expectedStatus;
+  if (criterion.type === 'duration') return response.timings.duration <= criterion.maxDurationMs;
+  if (criterion.type === 'body_contains') return String(response.body || '').includes(criterion.value);
+  if (criterion.type === 'header_contains') {
+    const header = Object.keys(response.headers || {}).find((key) => key.toLowerCase() === criterion.headerName.toLowerCase());
+    return Boolean(header && String(response.headers[header]).includes(criterion.value));
+  }
+  if (criterion.type === 'json_field_equals') {
+    try {
+      return String(getJsonPath(response.json(), criterion.path)) === criterion.expectedValue;
+    } catch {
+      return false;
+    }
+  }
+  return false;
+}
 
 export default function () {
   const params = {
     headers: HEADERS,
+    timeout: TIMEOUT,
+    redirects: 0,
     tags: { name: 'apiforge_load_request' },
   };
 
-  let res;
-  if (METHOD === 'GET') {
-    res = http.get(TARGET_URL, params);
-  } else if (METHOD === 'POST') {
-    res = http.post(TARGET_URL, BODY, params);
-  } else if (METHOD === 'PUT') {
-    res = http.put(TARGET_URL, BODY, params);
-  } else if (METHOD === 'PATCH') {
-    res = http.patch(TARGET_URL, BODY, params);
-  } else if (METHOD === 'DELETE') {
-    res = http.del(TARGET_URL, BODY, params);
-  }
+  const requestBody = ['POST', 'PUT', 'PATCH', 'DELETE'].includes(METHOD) ? BODY : null;
+  const res = http.request(METHOD, TARGET_URL, requestBody, params);
 
   if (res) {
     check(res, {
       'status is 2xx': (r) => r.status >= 200 && r.status < 300,
       'status is not 5xx': (r) => r.status < 500,
     });
+    for (let index = 0; index < RESPONSE_CHECKS.length; index += 1) {
+      const criterion = RESPONSE_CHECKS[index];
+      const label = 'response check ' + (index + 1) + ' (' + criterion.type + ')';
+      const passed = matchesResponseCheck(res, criterion);
+      responseCheckRate.add(passed);
+      responseCheckRates[index].add(passed);
+      check(res, { [label]: () => passed });
+    }
   }
 }
 `;

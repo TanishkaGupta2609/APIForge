@@ -1,5 +1,6 @@
 import TestRun, { TEST_RUN_STATUS } from '../tests/testRun.model.js';
 import Target from '../targets/target.model.js';
+import { redactSensitiveQuery, revealSensitiveQuery } from '../../shared/utils/secretVault.js';
 import { NotFoundError, ForbiddenError } from '../../shared/errors/AppError.js';
 
 /**
@@ -221,7 +222,9 @@ export async function getResultByRunId(userId, runId) {
     },
     configuration: {
       ...runJson.configuration,
-      headers: redactSensitiveHeaders(runJson.configuration?.headers),
+      headers: redactSensitiveHeaders(runJson.configuration?.headers, runJson.configuration?.secretHeaders),
+      endpoint: redactSensitiveQuery(runJson.configuration?.endpoint),
+      body: runJson.configuration?.body ? '[REDACTED]' : null,
     },
     metrics,
     charts: {
@@ -277,7 +280,18 @@ export async function getDashboardSummary(userId) {
       totalRequestsGenerated: totalRequests,
       avgResponseTime,
     },
-    recentRuns: allRuns.slice(0, 5).map((r) => r.toJSON()),
+    recentRuns: allRuns.slice(0, 5).map((run) => {
+      const runJson = run.toJSON();
+      return {
+        ...runJson,
+        configuration: {
+          ...runJson.configuration,
+          headers: redactSensitiveHeaders(runJson.configuration?.headers, runJson.configuration?.secretHeaders),
+          endpoint: redactSensitiveQuery(runJson.configuration?.endpoint),
+          body: runJson.configuration?.body ? '[REDACTED]' : null,
+        },
+      };
+    }),
   };
 }
 
@@ -287,14 +301,15 @@ export async function getDashboardSummary(userId) {
  * @param {object|Map} headers - Headers object or Map
  * @returns {object} Redacted headers
  */
-export function redactSensitiveHeaders(headers) {
+export function redactSensitiveHeaders(headers, additionalSensitiveNames = []) {
   if (!headers) return {};
   const rawObj = headers instanceof Map ? Object.fromEntries(headers) : headers;
-  const sensitiveRegex = /^(authorization|cookie|set-cookie|x-api-key|api-key|secret|token|password|auth)$/i;
+  const sensitiveRegex = /(auth|cookie|api[-_]key|secret|token|password)/i;
+  const sensitiveNames = new Set(additionalSensitiveNames.map((name) => String(name).toLowerCase()));
 
   const sanitized = {};
   for (const [key, value] of Object.entries(rawObj)) {
-    if (sensitiveRegex.test(key.trim())) {
+    if (sensitiveRegex.test(key.trim()) || sensitiveNames.has(key.trim().toLowerCase())) {
       sanitized[key] = '[REDACTED]';
     } else {
       sanitized[key] = value;
@@ -476,6 +491,7 @@ export function generateHtmlReport({ runJson, metrics, config, targetName, targe
           ${metrics.failureRate != null ? (metrics.failureRate * 100).toFixed(2) : '0.00'}<span class="kpi-unit">%</span>
         </div>
       </div>
+      ${config.responseChecks?.length ? `<div class="kpi-card"><div class="kpi-label">Response Checks</div><div class="kpi-value">${metrics.checksPassed ?? 0}<span class="kpi-unit"> passed</span></div><div class="kpi-unit">${metrics.checksFailed ?? 0} failed · ${(((metrics.checkFailureRate ?? 0) * 100)).toFixed(1)}% failure rate</div></div>` : ''}
     </div>
 
     <!-- Percentiles Breakdown -->
@@ -613,7 +629,9 @@ export async function exportResult(userId, runId, format = 'json') {
   const runJson = testRun.toJSON();
   const metrics = runJson.metrics || {};
   const config = runJson.configuration || {};
-  const sanitizedHeaders = redactSensitiveHeaders(config.headers);
+  const sanitizedHeaders = redactSensitiveHeaders(config.headers, config.secretHeaders);
+  const sanitizedEndpoint = redactSensitiveQuery(config.endpoint);
+  const safeConfig = { ...config, endpoint: sanitizedEndpoint };
   const targetName = runJson.target?.name || config.targetSnapshot?.name || 'Target API';
   const targetBaseUrl = runJson.target?.baseUrl || config.targetSnapshot?.baseUrl || '';
 
@@ -621,7 +639,7 @@ export async function exportResult(userId, runId, format = 'json') {
     const htmlContent = generateHtmlReport({
       runJson,
       metrics,
-      config,
+      config: safeConfig,
       targetName,
       targetBaseUrl,
       sanitizedHeaders,
@@ -644,7 +662,7 @@ export async function exportResult(userId, runId, format = 'json') {
       ['Test Name', runJson.name],
       ['Target API', targetName],
       ['Target URL', targetBaseUrl],
-      ['Endpoint', `${config.method || 'GET'} ${config.endpoint || '/'}`],
+      ['Endpoint', `${config.method || 'GET'} ${sanitizedEndpoint || '/'}`],
       ['Virtual Users', config.vus || 'N/A'],
       ['Configured Duration', config.duration ? `${config.duration}s` : 'N/A'],
       ['Ramp-up Duration', config.rampUpDuration ? `${config.rampUpDuration}s` : '0s'],
@@ -667,6 +685,9 @@ export async function exportResult(userId, runId, format = 'json') {
       ['Maximum Response Time', metrics.maxLatency != null ? metrics.maxLatency.toFixed(2) : 'N/A', 'ms', 'Worst-case response time observed'],
       ['Failure Rate', metrics.failureRate != null ? `${(metrics.failureRate * 100).toFixed(2)}%` : 'N/A', '%', 'Percentage of failed requests'],
       ['Network Errors', metrics.networkErrors ?? 0, 'errors', 'Connection drops and timeouts'],
+      ['Response Checks Passed', metrics.checksPassed ?? 0, 'checks', 'Configured response assertions that passed'],
+      ['Response Checks Failed', metrics.checksFailed ?? 0, 'checks', 'Configured response assertions that failed'],
+      ['Response Check Failure Rate', metrics.checkFailureRate != null ? `${(metrics.checkFailureRate * 100).toFixed(2)}%` : 'N/A', '%', 'Failed response assertions divided by all checks'],
     ];
 
     if (metrics.statusCodeCounts) {
@@ -720,11 +741,12 @@ export async function exportResult(userId, runId, format = 'json') {
       },
       configuration: {
         method: config.method,
-        endpoint: config.endpoint,
+        endpoint: sanitizedEndpoint,
         vus: config.vus,
         duration: config.duration,
         rampUpDuration: config.rampUpDuration,
         thresholds: config.thresholds || {},
+        responseChecks: config.responseChecks || [],
         headers: sanitizedHeaders,
       },
       metrics: {
@@ -739,6 +761,11 @@ export async function exportResult(userId, runId, format = 'json') {
         maxLatency: metrics.maxLatency ?? null,
         failureRate: metrics.failureRate ?? null,
         networkErrors: metrics.networkErrors ?? 0,
+        checksPassed: metrics.checksPassed ?? 0,
+        checksFailed: metrics.checksFailed ?? 0,
+        checkFailureRate: metrics.checkFailureRate ?? 0,
+        validationPassed: metrics.validationPassed ?? null,
+        responseCheckResults: metrics.responseCheckResults || [],
         statusCodeCounts: metrics.statusCodeCounts || {},
       },
       thresholdEvaluation: evaluateThresholds(config.thresholds, metrics),
@@ -831,7 +858,8 @@ export async function compareTestRuns(userId, baseRunId, compareRunId) {
   const isSameTarget =
     (baseJson.target?._id?.toString() || '') === (compareJson.target?._id?.toString() || '') ||
     (baseConfig.targetSnapshot?.baseUrl || '') === (compareConfig.targetSnapshot?.baseUrl || '');
-  const isSameEndpoint = (baseConfig.endpoint || '') === (compareConfig.endpoint || '');
+  const isSameEndpoint = revealSensitiveQuery(baseConfig.endpoint || '') ===
+    revealSensitiveQuery(compareConfig.endpoint || '');
   const isSameMethod = (baseConfig.method || '') === (compareConfig.method || '');
   const isSameVUs = (baseConfig.vus || 0) === (compareConfig.vus || 0);
 
@@ -894,7 +922,9 @@ export async function compareTestRuns(userId, baseRunId, compareRunId) {
       target: baseJson.target || baseConfig.targetSnapshot,
       configuration: {
         ...baseConfig,
-        headers: redactSensitiveHeaders(baseConfig.headers),
+        headers: redactSensitiveHeaders(baseConfig.headers, baseConfig.secretHeaders),
+        endpoint: redactSensitiveQuery(baseConfig.endpoint),
+        body: baseConfig.body ? '[REDACTED]' : null,
       },
       metrics: baseMetrics,
     },
@@ -906,7 +936,9 @@ export async function compareTestRuns(userId, baseRunId, compareRunId) {
       target: compareJson.target || compareConfig.targetSnapshot,
       configuration: {
         ...compareConfig,
-        headers: redactSensitiveHeaders(compareConfig.headers),
+        headers: redactSensitiveHeaders(compareConfig.headers, compareConfig.secretHeaders),
+        endpoint: redactSensitiveQuery(compareConfig.endpoint),
+        body: compareConfig.body ? '[REDACTED]' : null,
       },
       metrics: compareMetrics,
     },

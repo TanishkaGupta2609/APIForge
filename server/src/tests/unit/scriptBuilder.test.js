@@ -5,6 +5,7 @@ import {
   buildK6Script,
 } from '../../load-testing/scriptBuilder.js';
 import { BadRequestError } from '../../shared/errors/AppError.js';
+import { protectHeaderValue, protectSecret, protectSensitiveQuery } from '../../shared/utils/secretVault.js';
 
 describe('k6 Script Builder Suite', () => {
   describe('buildTargetUrl()', () => {
@@ -21,6 +22,13 @@ describe('k6 Script Builder Suite', () => {
     it('handles empty endpoint by pointing directly to base URL', () => {
       const url = buildTargetUrl('http://localhost:5001', '');
       expect(url).toBe('http://localhost:5001/');
+    });
+
+    it('reveals encrypted credential query parameters only while constructing the request URL', () => {
+      const endpoint = protectSensitiveQuery('/v1/items?api_key=private-key&limit=2');
+      expect(endpoint).not.toContain('private-key');
+      expect(buildTargetUrl('https://api.example.com', endpoint))
+        .toBe('https://api.example.com/v1/items?api_key=private-key&limit=2');
     });
 
     it('rejects invalid or missing base URLs', () => {
@@ -81,7 +89,7 @@ describe('k6 Script Builder Suite', () => {
       expect(script).toContain('"duration": "15s"');
       expect(script).toContain('http://localhost:5001/api/demo/ping');
       expect(script).toContain('"GET"');
-      expect(script).toContain('http.get(TARGET_URL, params)');
+      expect(script).toContain('http.request(METHOD, TARGET_URL, requestBody, params)');
     });
 
     it('generates ramp-up stages when rampUpDuration is greater than 0', () => {
@@ -114,6 +122,23 @@ describe('k6 Script Builder Suite', () => {
       expect(script).toContain('"thresholds"');
       expect(script).toContain('p(95)<250');
       expect(script).toContain('rate<=0.05');
+    });
+
+    it('serializes response checks safely and records their pass or fail result', () => {
+      const script = buildK6Script({
+        ...validConfig,
+        responseChecks: [
+          { type: 'status', expectedStatus: 201 },
+          { type: 'body_contains', value: "quoted ' value" },
+          { type: 'json_field_equals', path: 'data.id', expectedValue: '7' },
+        ],
+      });
+
+      expect(script).toContain('apiforge_response_checks');
+      expect(script).toContain('response check ');
+      expect(script).toContain('"expectedStatus":201');
+      expect(script).toContain("quoted ' value");
+      expect(script).toContain('response.json()');
     });
 
     it('generates multi-stage ramping profile with ramp-up, steady, and ramp-down stages', () => {
@@ -194,10 +219,19 @@ describe('k6 Script Builder Suite', () => {
       const script = buildK6Script(postConfig);
 
       expect(script).toContain('"POST"');
-      expect(script).toContain('http.post(TARGET_URL, BODY, params)');
+      expect(script).toContain('http.request(METHOD, TARGET_URL, requestBody, params)');
       expect(script).toContain('"Content-Type": "application/json"');
       expect(script).toContain('tester');
     });
+
+    it.each(['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'])(
+      'supports %s through the generic k6 request API', (method) => {
+        const script = buildK6Script({ ...validConfig, method, timeoutMs: 12000 });
+        expect(script).toContain(`"${method}"`);
+        expect(script).toContain('const TIMEOUT = 12000');
+        expect(script).toContain('redirects: 0');
+      }
+    );
 
     it('strictly prevents JavaScript injection via hostile body or headers', () => {
       const hostileConfig = {
@@ -213,6 +247,31 @@ describe('k6 Script Builder Suite', () => {
       // Verify that code cannot break out into executable functions
       expect(script).toContain('\\"); } function evil()');
       expect(script).toContain('\\"; evil(); //');
+    });
+
+    it('decrypts encrypted auth headers only into the generated k6 script', () => {
+      const encryptedToken = protectHeaderValue('Authorization', 'Bearer execution-token');
+      const script = buildK6Script({
+        ...validConfig,
+        headers: { Authorization: encryptedToken },
+      });
+      expect(script).toContain('Bearer execution-token');
+      expect(script).not.toContain(encryptedToken);
+    });
+
+    it('pins k6 DNS resolution to a validated destination address when provided', () => {
+      const script = buildK6Script({
+        ...validConfig,
+        targetSnapshot: { ...validConfig.targetSnapshot, host: 'api.example.com', resolvedAddress: '203.0.113.7' },
+      });
+      expect(script).toContain('"hosts": {\n    "api.example.com": "203.0.113.7"');
+    });
+
+    it('decrypts encrypted request bodies only into the generated k6 script', () => {
+      const encryptedBody = protectSecret('{"message":"private-body"}');
+      const script = buildK6Script({ ...validConfig, method: 'POST', body: encryptedBody });
+      expect(script).toContain('private-body');
+      expect(script).not.toContain(encryptedBody);
     });
 
     it('rejects invalid configurations without baseUrl or method', () => {

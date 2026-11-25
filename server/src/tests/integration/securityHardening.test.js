@@ -390,7 +390,7 @@ describe('Security and Reliability Hardening Suite (Stage 11)', () => {
 
       // Verify the script is a valid string and escaped safely with JSON.stringify
       expect(generatedScript).toContain('export default function ()');
-      expect(generatedScript).toContain('http.get(');
+      expect(generatedScript).toContain('http.request(METHOD, TARGET_URL, requestBody, params)');
       // Malicious sequences should be safely embedded inside string literals, not bare code
       expect(generatedScript).toContain(JSON.stringify(maliciousConfig.headers['X-Custom']));
       expect(generatedScript).not.toMatch(/process\.exit\(1\); \/\//);
@@ -474,6 +474,10 @@ describe('Security and Reliability Hardening Suite (Stage 11)', () => {
       expect(authHeader.value).toBe('[REDACTED]');
       expect(apiKeyHeader.value).toBe('[REDACTED]');
       expect(acceptHeader.value).toBe('application/json');
+
+      const storedTarget = await Target.findById(testTarget._id);
+      expect(storedTarget.defaultHeaders.find((h) => h.key === 'Authorization').value).toMatch(/^enc:v1:/);
+      expect(storedTarget.defaultHeaders.find((h) => h.key === 'Authorization').value).not.toContain('target-secret-token');
     });
 
     it('masks sensitive headers in test run creation and retrieval', async () => {
@@ -499,6 +503,10 @@ describe('Security and Reliability Hardening Suite (Stage 11)', () => {
       expect(createdHeaders.Authorization).toBe('[REDACTED]');
       expect(createdHeaders['X-Api-Key']).toBe('[REDACTED]');
       expect(createdHeaders['Content-Type']).toBe('application/json');
+
+      const storedRun = await TestRun.findById(createRes.body.data.id || createRes.body.data._id);
+      expect(storedRun.configuration.headers.get('Authorization')).toMatch(/^enc:v1:/);
+      expect(storedRun.configuration.headers.get('Authorization')).not.toContain('newly-created-secret');
     });
 
     it('masks sensitive headers in results response (GET /api/results/:runId)', async () => {

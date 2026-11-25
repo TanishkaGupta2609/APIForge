@@ -12,6 +12,73 @@ import k6Runner from '../../load-testing/k6Runner.js';
 import { checkK6Installed } from '../../load-testing/k6Detector.js';
 import { redactSensitiveHeaders } from '../results/results.service.js';
 import env from '../../config/env.js';
+import { validateTargetUrl } from '../../shared/utils/ssrfFilter.js';
+import { buildTargetUrl } from '../../load-testing/scriptBuilder.js';
+import { protectHeaders, protectSecret, revealHeaderValue } from '../../shared/utils/secretVault.js';
+import { pinnedHttpRequest } from '../../shared/utils/pinnedHttpRequest.js';
+import { redactSensitiveQuery } from '../../shared/utils/secretVault.js';
+
+const MAX_PREVIEW_BYTES = 256 * 1024;
+const SECRET_HEADER = /(auth|cookie|api[-_]key|secret|token|password)/i;
+const UNSAFE_REQUEST_HEADERS = new Set(['host', 'connection', 'content-length', 'transfer-encoding', 'proxy-authorization']);
+
+function maskResponseHeaders(headers) {
+  const entries = headers && typeof headers.entries === 'function'
+    ? [...headers.entries()]
+    : Object.entries(headers || {});
+  return Object.fromEntries(entries.map(([key, value]) => [
+    key,
+    SECRET_HEADER.test(key) ? '[REDACTED]' : value,
+  ]));
+}
+
+export async function executeApiRequest(userId, input) {
+  const target = await Target.findById(input.targetId);
+  if (!target) throw new NotFoundError('Target API not found.');
+  if (target.owner.toString() !== userId.toString()) {
+    throw new ForbiddenError('You do not have permission to send requests to this target.');
+  }
+
+  const url = buildTargetUrl(target.baseUrl, input.endpoint);
+  const validation = await validateTargetUrl(url);
+
+  const headers = {};
+  for (const header of target.defaultHeaders || []) {
+    if (header.key && header.value) headers[header.key] = revealHeaderValue(header.value);
+  }
+  for (const [key, value] of Object.entries(input.headers || {})) {
+    if (UNSAFE_REQUEST_HEADERS.has(key.toLowerCase())) {
+      throw new BadRequestError(`The ${key} header is managed by the server and cannot be set.`);
+    }
+    headers[key] = value;
+  }
+
+  const startedAt = Date.now();
+  try {
+    const response = await pinnedHttpRequest({
+      url,
+      address: validation.resolvedAddresses[0],
+      method: input.method,
+      headers,
+      body: ['GET', 'HEAD'].includes(input.method) ? undefined : input.body || undefined,
+      timeoutMs: input.timeoutMs || 10000,
+      maxResponseBytes: MAX_PREVIEW_BYTES,
+    });
+    const body = input.method === 'HEAD' ? '' : `${response.body}${response.truncated ? '\n[Response truncated at 256 KB]' : ''}`;
+    return {
+      status: response.status,
+      statusText: response.statusText,
+      durationMs: Date.now() - startedAt,
+      sizeBytes: response.sizeBytes,
+      headers: maskResponseHeaders(response.headers),
+      body,
+      redirected: response.status >= 300 && response.status < 400,
+    };
+  } catch (error) {
+    if (error.name === 'AbortError') throw new BadRequestError('Request timed out. Reduce the timeout or check the target availability.');
+    throw new BadRequestError('Could not connect to the target. Check its availability and TLS configuration.');
+  }
+}
 
 /**
  * Sanitizes a TestRun JSON representation by masking sensitive headers.
@@ -21,12 +88,14 @@ import env from '../../config/env.js';
  */
 export function sanitizeTestRun(testRunJson) {
   if (!testRunJson) return testRunJson;
-  if (testRunJson.configuration?.headers) {
+  if (testRunJson.configuration) {
     return {
       ...testRunJson,
       configuration: {
         ...testRunJson.configuration,
-        headers: redactSensitiveHeaders(testRunJson.configuration.headers),
+        headers: redactSensitiveHeaders(testRunJson.configuration.headers, testRunJson.configuration.secretHeaders),
+        endpoint: redactSensitiveQuery(testRunJson.configuration.endpoint),
+        body: testRunJson.configuration.body ? '[REDACTED]' : null,
       },
     };
   }
@@ -78,8 +147,12 @@ export async function createTestRun(userId, input) {
       targetSnapshot,
       method: input.method,
       endpoint: input.endpoint.trim(),
-      headers: input.headers || {},
-      body: input.body || null,
+      headers: protectHeaders(input.headers || {}, input.secretHeaders || []),
+      secretHeaders: input.secretHeaders || [],
+      secretQueryNames: input.secretQueryNames || [],
+      responseChecks: input.responseChecks || [],
+      body: input.body ? protectSecret(input.body) : null,
+      timeoutMs: input.timeoutMs || 30000,
       vus: input.vus,
       duration: input.duration,
       rampUpDuration: input.rampUpDuration || 0,
@@ -193,7 +266,7 @@ export async function cancelTestRun(userId, testRunId, reason) {
   });
 
   await testRun.save();
-  return testRun.toJSON();
+  return sanitizeTestRun(testRun.toJSON());
 }
 
 /**
@@ -231,7 +304,7 @@ export async function startRealTestRun(userId, testRunId) {
   k6Runner.startTestExecution(String(testRun._id));
 
   // Return the queued or transitioning test run
-  return testRun.toJSON();
+  return sanitizeTestRun(testRun.toJSON());
 }
 
 /**
@@ -343,5 +416,5 @@ export async function simulateLifecycleRun(userId, testRunId) {
   });
 
   await testRun.save();
-  return testRun.toJSON();
+  return sanitizeTestRun(testRun.toJSON());
 }

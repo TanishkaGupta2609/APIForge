@@ -1,8 +1,10 @@
-import { describe, it, expect } from 'vitest';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import dns from 'node:dns/promises';
 import { validateTargetUrl, isPrivateIp } from '../../shared/utils/ssrfFilter.js';
 import { ValidationError } from '../../shared/errors/AppError.js';
 
 describe('SSRF Protection Filter Utility', () => {
+  afterEach(() => vi.restoreAllMocks());
   describe('isPrivateIp()', () => {
     it('detects IPv4 loopback addresses (127.0.0.0/8)', () => {
       expect(isPrivateIp('127.0.0.1')).toBe(true);
@@ -33,6 +35,8 @@ describe('SSRF Protection Filter Utility', () => {
       expect(isPrivateIp('::1')).toBe(true);
       expect(isPrivateIp('fc00::1')).toBe(true);
       expect(isPrivateIp('fe80::1')).toBe(true);
+      expect(isPrivateIp('fe90::1')).toBe(true);
+      expect(isPrivateIp('::ffff:192.168.1.10')).toBe(true);
     });
 
     it('allows valid public IPs', () => {
@@ -70,6 +74,11 @@ describe('SSRF Protection Filter Utility', () => {
       );
     });
 
+    it('rejects bracketed IPv6 loopback and private addresses', async () => {
+      await expect(validateTargetUrl('http://[::1]/')).rejects.toThrow(/private|loopback/i);
+      await expect(validateTargetUrl('https://[fc00::1]/')).rejects.toThrow(/private|loopback/i);
+    });
+
     it('permits sanctioned local Demo API target when allowDemo is true', async () => {
       const result = await validateTargetUrl('http://localhost:5001/api/demo/ping', {
         allowDemo: true,
@@ -77,12 +86,25 @@ describe('SSRF Protection Filter Utility', () => {
       expect(result.isValid).toBe(true);
       expect(result.isDemo).toBe(true);
       expect(result.normalizedUrl).toBe('http://localhost:5001');
+      expect(result.resolvedAddresses).toEqual(['127.0.0.1']);
     });
 
     it('accepts and normalizes valid public HTTPS targets', async () => {
       const result = await validateTargetUrl('https://httpbin.org/get');
       expect(result.isValid).toBe(true);
       expect(result.normalizedUrl).toBe('https://httpbin.org');
+    });
+
+    it('rejects a hostname when any DNS answer points to a private address', async () => {
+      vi.spyOn(dns, 'lookup').mockResolvedValue([
+        { address: '8.8.8.8', family: 4 },
+        { address: '10.0.0.8', family: 4 },
+      ]);
+      await expect(validateTargetUrl('https://mixed.example')).rejects.toThrow(/prohibited private/);
+    });
+
+    it('rejects non-standard external ports', async () => {
+      await expect(validateTargetUrl('https://api.example.com:8443')).rejects.toThrow(/port that is not allowed/);
     });
   });
 });

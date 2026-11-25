@@ -23,20 +23,24 @@ export function isPrivateIp(ip) {
   // IPv6 checks
   if (net.isIPv6(ip)) {
     const normalized = ip.toLowerCase();
-    // Loopback, unique local, link-local, IPv4-mapped loopback
-    if (
-      normalized === '::1' ||
-      normalized === '::' ||
-      normalized.startsWith('fc') ||
-      normalized.startsWith('fd') ||
-      normalized.startsWith('fe80') ||
-      normalized.includes('::ffff:127.') ||
-      normalized.includes('::ffff:10.') ||
-      normalized.includes('::ffff:192.168.') ||
-      normalized.includes('::ffff:172.')
-    ) {
-      return true;
+    // Expand the ranges missed by prefix-only checks (notably fe80::/10 and mapped IPv4).
+    if (normalized.startsWith('::ffff:')) {
+      const mappedV4 = normalized.slice('::ffff:'.length);
+      if (net.isIPv4(mappedV4)) return isPrivateIp(mappedV4);
+      const mappedHex = mappedV4.split(':');
+      if (mappedHex.length === 2 && mappedHex.every((part) => /^[0-9a-f]{1,4}$/.test(part))) {
+        const hi = parseInt(mappedHex[0], 16);
+        const lo = parseInt(mappedHex[1], 16);
+        return isPrivateIp(`${hi >> 8}.${hi & 255}.${lo >> 8}.${lo & 255}`);
+      }
     }
+    if (
+      normalized === '::1' || normalized === '::' ||
+      /^f[cd]/.test(normalized) ||
+      /^fe[89ab]/.test(normalized) ||
+      normalized.startsWith('ff') ||
+      normalized.startsWith('2001:db8:')
+    ) return true;
     return false;
   }
 
@@ -125,10 +129,19 @@ export async function validateTargetUrl(rawUrl, options = { allowDemo: true }) {
       isValid: true,
       normalizedUrl: parsed.origin,
       isDemo: true,
+      resolvedAddresses: ['127.0.0.1'],
     };
   }
 
-  const hostname = parsed.hostname.toLowerCase();
+  const hostname = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  let resolvedAddresses = [];
+
+  const port = parsed.port ? Number(parsed.port) : parsed.protocol === 'https:' ? 443 : 80;
+  if (![80, 443].includes(port)) {
+    throw new ValidationError('Target URL uses a port that is not allowed for external requests.', [
+      { field: 'baseUrl', message: 'External targets must use port 80 or 443.' },
+    ]);
+  }
 
   // Block forbidden hostnames
   if (BLOCKED_HOSTNAMES.has(hostname) || hostname.endsWith('.localhost')) {
@@ -149,13 +162,16 @@ export async function validateTargetUrl(rawUrl, options = { allowDemo: true }) {
   } else {
     // Domain name: resolve DNS to prevent DNS rebinding and private LAN resolution
     try {
-      const { address } = await dns.lookup(hostname);
-      if (isPrivateIp(address)) {
+      const records = await dns.lookup(hostname, { all: true, verbatim: true });
+      if (!records.length) throw new Error('No addresses returned');
+      const blockedRecord = records.find(({ address }) => isPrivateIp(address));
+      if (blockedRecord) {
         throw new ValidationError(
           'Target hostname resolves to a prohibited private or link-local address.',
-          [{ field: 'baseUrl', message: `Hostname ${hostname} resolves to private IP ${address}.` }]
+          [{ field: 'baseUrl', message: `Hostname ${hostname} resolves to prohibited IP ${blockedRecord.address}.` }]
         );
       }
+      resolvedAddresses = [...new Set(records.map(({ address }) => address))];
     } catch (err) {
       if (err instanceof ValidationError) throw err;
       throw new ValidationError(
@@ -172,6 +188,7 @@ export async function validateTargetUrl(rawUrl, options = { allowDemo: true }) {
     isValid: true,
     normalizedUrl,
     isDemo: false,
+    resolvedAddresses: net.isIP(hostname) ? [hostname] : resolvedAddresses,
   };
 }
 

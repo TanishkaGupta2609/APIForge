@@ -56,6 +56,8 @@ git clone https://github.com/TanishkaGupta2609/APIForge.git
 cd APIForge
 
 # Launch all containers (MongoDB, Server with k6, Client via Nginx)
+cp .env.example .env
+# Edit .env: set both values to separate random secrets (32+ characters each).
 docker compose up -d --build
 ```
 
@@ -171,6 +173,7 @@ APIForge/
 2. **Authoritative Resource Bounds**: To ensure safety in student/lab environments, test concurrency is capped at a maximum of **50 virtual users (VUs)**, maximum duration of **300 seconds**, and **2 concurrent active runs per user**.
 3. **Local Filesystem k6 Invocation**: Test execution scripts and summaries are generated into an isolated `.runs/` directory before cleanup.
 4. **Target Reachability**: Targets running on private internal networks must be reachable from the APIForge server host; SSRF controls safely permit testing against the built-in Demo sandbox (`http://localhost:5001`).
+5. **API Playground Scope**: Single-request previews and seven HTTP methods are available through saved targets. JSON, raw text, URL-encoded, and multipart text-field bodies are supported. Per-test Bearer, API Key, Basic, and custom-header auth are supported; OAuth, reusable auth profiles, multipart file uploads, and multi-request workflows are not implemented yet. See [API Playground documentation](docs/API_PLAYGROUND.md).
 
 ---
 

@@ -17,6 +17,10 @@ const envSchema = z.object({
   JWT_SECRET: z.string().min(32, {
     message: 'JWT_SECRET must be at least 32 characters long for cryptographic security',
   }),
+  CREDENTIAL_ENCRYPTION_KEY: z.preprocess(
+    (value) => value === '' ? undefined : value,
+    z.string().min(32).optional()
+  ),
   JWT_EXPIRES_IN: z.string().default('7d'),
   MAX_VIRTUAL_USERS: z.coerce.number().positive().default(500),
   MAX_TEST_DURATION: z.coerce.number().positive().default(300),

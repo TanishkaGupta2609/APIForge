@@ -441,6 +441,32 @@ export function ResultsPage() {
           </Card>
         </div>
 
+        {configuration?.responseChecks?.length > 0 && (
+          <Card className="p-4 border-cyan-900/40 bg-cyan-950/10" aria-label="Response validation results">
+            <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <div>
+                <h2 className="text-sm font-semibold text-slate-100">Response validation</h2>
+                <p className="text-xs text-slate-400 mt-1">Assertion outcomes are separate from HTTP request failures.</p>
+              </div>
+              <Badge variant={metrics?.validationPassed === false ? 'danger' : metrics?.validationPassed === true ? 'success' : 'neutral'}>
+                {metrics?.validationPassed === false ? 'Checks failed' : metrics?.validationPassed === true ? 'Checks passed' : 'No check samples'}
+              </Badge>
+            </div>
+            <div className="grid grid-cols-3 gap-3 text-xs">
+              <div><span className="block text-slate-500">Passed</span><strong className="text-emerald-300">{metrics?.checksPassed ?? 0}</strong></div>
+              <div><span className="block text-slate-500">Failed</span><strong className="text-rose-300">{metrics?.checksFailed ?? 0}</strong></div>
+              <div><span className="block text-slate-500">Failure rate</span><strong className="text-slate-200">{((metrics?.checkFailureRate ?? 0) * 100).toFixed(1)}%</strong></div>
+            </div>
+            {metrics?.checksFailed > 0 && <p className="mt-3 text-xs text-rose-300">{metrics.checksFailed} response assertion(s) failed. Review the configured checks below and compare against the API response behavior.</p>}
+            <ul className="mt-3 space-y-1 text-xs text-slate-400">
+              {configuration.responseChecks.map((criterion, index) => {
+                const outcome = metrics?.responseCheckResults?.find((result) => result.index === index);
+                return <li key={index} className="flex flex-wrap justify-between gap-2"><span>Check {index + 1}: {criterion.type.replaceAll('_', ' ')}</span><span className={outcome?.allPassed ? 'text-emerald-300' : outcome ? 'text-rose-300' : 'text-slate-500'}>{outcome ? `${outcome.passed} passed · ${outcome.failed} failed` : 'No samples recorded'}</span></li>;
+              })}
+            </ul>
+          </Card>
+        )}
+
         {/* Threshold Evaluation Check Panel */}
         {thresholds?.hasThresholds && (
           <Card className="p-4 border-indigo-900/40 bg-indigo-950/20">

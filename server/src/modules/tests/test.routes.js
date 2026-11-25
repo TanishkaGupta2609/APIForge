@@ -3,6 +3,7 @@ import { authenticate } from '../../middleware/authenticate.js';
 import validateRequest from '../../middleware/validateRequest.js';
 import {
   createTestSchema,
+  executeRequestSchema,
   listTestsQuerySchema,
   testIdParamSchema,
 } from './test.validation.js';
@@ -12,6 +13,8 @@ const router = Router();
 
 // All test run routes require valid JWT authentication
 router.use(authenticate);
+
+router.post('/execute', validateRequest(executeRequestSchema), testController.executeApiRequest);
 
 // Create and queue a new test run
 router.post(

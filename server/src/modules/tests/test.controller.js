@@ -15,6 +15,15 @@ export async function createTestRun(req, res, next) {
   }
 }
 
+export async function executeApiRequest(req, res, next) {
+  try {
+    const result = await testService.executeApiRequest(req.user._id, req.body);
+    return sendSuccess(res, result, 'API request completed');
+  } catch (error) {
+    next(error);
+  }
+}
+
 /**
  * List paginated test runs for authenticated user with optional filters.
  * GET /api/tests

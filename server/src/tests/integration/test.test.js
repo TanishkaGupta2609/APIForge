@@ -7,6 +7,7 @@ import Target from '../../modules/targets/target.model.js';
 import TestRun, { TEST_RUN_STATUS } from '../../modules/tests/testRun.model.js';
 import env from '../../config/env.js';
 import { generateToken } from '../../modules/auth/jwt.service.js';
+import { migrateLegacyCredentials } from '../../modules/auth/credentialMigration.js';
 
 describe('Test Configuration and Lifecycle Integration Suite (/api/tests)', () => {
   let userA;
@@ -71,6 +72,82 @@ describe('Test Configuration and Lifecycle Integration Suite (/api/tests)', () =
     const res = await request(app).get('/api/tests');
     expect(res.status).toBe(401);
     expect(res.body.success).toBe(false);
+  });
+
+  it('rejects functional requests to another user\'s target before making a network request', async () => {
+    const res = await request(app)
+      .post('/api/tests/execute')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ targetId: targetB._id.toString(), method: 'GET', endpoint: '/health' });
+
+    expect(res.status).toBe(403);
+    expect(res.body.error.message).toContain('permission');
+  });
+
+  it('validates functional request paths and timeouts before target access', async () => {
+    const res = await request(app)
+      .post('/api/tests/execute')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ targetId: targetA._id.toString(), method: 'GET', endpoint: '//127.0.0.1', timeoutMs: 90000 });
+
+    expect(res.status).toBe(400);
+  });
+
+  it('migrates legacy plaintext sensitive headers in existing targets and runs', async () => {
+    const run = await TestRun.create({
+      owner: userA._id,
+      target: targetA._id,
+      name: 'Legacy credential migration',
+      configuration: {
+        targetSnapshot: { name: targetA.name, baseUrl: targetA.baseUrl },
+        method: 'GET', endpoint: '/?api_key=old-query-secret', headers: { Authorization: 'Bearer old-run-secret' }, vus: 1, duration: 5,
+      },
+    });
+    await Target.collection.updateOne(
+      { _id: targetA._id },
+      { $set: { 'defaultHeaders.0.key': 'Authorization', 'defaultHeaders.0.value': 'Bearer old-target-secret', 'defaultHeaders.0.isSecret': true } }
+    );
+    await TestRun.collection.updateOne(
+      { _id: run._id },
+      { $set: { 'configuration.headers.Authorization': 'Bearer old-run-secret', 'configuration.endpoint': '/?api_key=old-query-secret', 'configuration.body': '{"password":"old-body-secret"}' } }
+    );
+
+    const migration = await migrateLegacyCredentials();
+    const migratedTarget = await Target.findById(targetA._id);
+    const migratedRun = await TestRun.findById(run._id);
+
+    expect(migration.targetsUpdated).toBeGreaterThanOrEqual(1);
+    expect(migration.testRunsUpdated).toBeGreaterThanOrEqual(1);
+    expect(migratedTarget.defaultHeaders[0].value).toMatch(/^enc:v1:/);
+    expect(migratedRun.configuration.headers.get('Authorization')).toMatch(/^enc:v1:/);
+    expect(migratedRun.configuration.endpoint).toContain('enc%3Av1%3A');
+    expect(migratedRun.configuration.endpoint).not.toContain('old-query-secret');
+    expect(migratedRun.configuration.body).toMatch(/^enc:v1:/);
+    expect(migratedRun.configuration.body).not.toContain('old-body-secret');
+  });
+
+  it('encrypts and redacts custom authentication header and query names', async () => {
+    const res = await request(app)
+      .post('/api/tests')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        targetId: targetA._id.toString(),
+        name: 'Custom auth credentials',
+        method: 'GET',
+        endpoint: '/private?subscription=secret-query',
+        headers: { 'X-Subscription-Credential': 'secret-header' },
+        secretHeaders: ['X-Subscription-Credential'],
+        secretQueryNames: ['subscription'],
+        vus: 1,
+        duration: 5,
+      });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data.configuration.headers['X-Subscription-Credential']).toBe('[REDACTED]');
+    expect(res.body.data.configuration.endpoint).toBe('/private?subscription=%5BREDACTED%5D');
+    const stored = await TestRun.findById(res.body.data.id || res.body.data._id);
+    expect(stored.configuration.headers.get('X-Subscription-Credential')).toMatch(/^enc:v1:/);
+    expect(stored.configuration.endpoint).toContain('enc%3Av1%3A');
   });
 
   it('creates and queues a new test run with target snapshot', async () => {

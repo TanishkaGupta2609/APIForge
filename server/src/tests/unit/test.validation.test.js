@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import mongoose from 'mongoose';
-import { createTestSchema, TEST_CONSTRAINTS } from '../../modules/tests/test.validation.js';
+import { createTestSchema, executeRequestSchema, TEST_CONSTRAINTS } from '../../modules/tests/test.validation.js';
 
 describe('Test Configuration Validation Schemas Unit Tests', () => {
   const validTargetId = new mongoose.Types.ObjectId().toString();
@@ -18,6 +18,11 @@ describe('Test Configuration Validation Schemas Unit Tests', () => {
         duration: 60,
         rampUpDuration: 10,
         thresholds: { httpReqDurationP95: 450, httpReqFailedRate: 0.02 },
+        responseChecks: [
+          { type: 'status', expectedStatus: 201 },
+          { type: 'body_contains', value: 'created' },
+          { type: 'json_field_equals', path: 'data.id', expectedValue: '7' },
+        ],
       },
     };
 
@@ -25,6 +30,29 @@ describe('Test Configuration Validation Schemas Unit Tests', () => {
     expect(result.success).toBe(true);
     expect(result.data.body.vus).toBe(20);
     expect(result.data.body.duration).toBe(60);
+    expect(result.data.body.responseChecks).toHaveLength(3);
+  });
+
+  it('accepts HEAD and OPTIONS requests with bounded timeout settings', () => {
+    for (const method of ['HEAD', 'OPTIONS']) {
+      const result = createTestSchema.safeParse({
+        body: { targetId: validTargetId, name: `${method} request`, method, endpoint: '/health?check=1', timeoutMs: 10000 },
+      });
+      expect(result.success).toBe(true);
+      expect(result.data.body.timeoutMs).toBe(10000);
+    }
+    const tooLong = createTestSchema.safeParse({
+      body: { targetId: validTargetId, name: 'Slow request', method: 'GET', endpoint: '/', timeoutMs: 60001 },
+    });
+    expect(tooLong.success).toBe(false);
+  });
+
+  it('validates a saved-target functional request and rejects absolute or protocol-relative endpoints', () => {
+    const base = { targetId: validTargetId, method: 'GET', endpoint: '/items?limit=2' };
+    expect(executeRequestSchema.safeParse({ body: base }).success).toBe(true);
+    expect(executeRequestSchema.safeParse({ body: { ...base, endpoint: 'https://example.com' } }).success).toBe(false);
+    expect(executeRequestSchema.safeParse({ body: { ...base, endpoint: '//example.com' } }).success).toBe(false);
+    expect(executeRequestSchema.safeParse({ body: { ...base, timeoutMs: 31000 } }).success).toBe(false);
   });
 
   it('rejects invalid MongoDB ObjectId for targetId', () => {

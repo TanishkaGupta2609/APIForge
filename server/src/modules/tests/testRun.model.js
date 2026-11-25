@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import { BadRequestError } from '../../shared/errors/AppError.js';
+import { protectHeaderValue, protectSensitiveQuery, protectRequestBody } from '../../shared/utils/secretVault.js';
 
 export const TEST_RUN_STATUS = {
   QUEUED: 'queued',
@@ -51,11 +52,13 @@ const testRunSchema = new mongoose.Schema(
       targetSnapshot: {
         name: { type: String, required: true },
         baseUrl: { type: String, required: true },
+        host: { type: String, default: null },
+        resolvedAddress: { type: String, default: null },
       },
       method: {
         type: String,
         required: true,
-        enum: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
+        enum: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS'],
       },
       endpoint: {
         type: String,
@@ -67,10 +70,17 @@ const testRunSchema = new mongoose.Schema(
         of: String,
         default: {},
       },
+      secretHeaders: { type: [String], default: [] },
+      secretQueryNames: { type: [String], default: [] },
+      responseChecks: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: [],
+      },
       body: {
         type: String,
         default: null,
       },
+      timeoutMs: { type: Number, default: 30000, min: 1000, max: 60000 },
       vus: {
         type: Number,
         required: true,
@@ -139,6 +149,11 @@ const testRunSchema = new mongoose.Schema(
       totalRequests: { type: Number, default: null },
       successfulRequests: { type: Number, default: null },
       failedRequests: { type: Number, default: null },
+      checksPassed: { type: Number, default: null },
+      checksFailed: { type: Number, default: null },
+      checkFailureRate: { type: Number, default: null },
+      validationPassed: { type: Boolean, default: null },
+      responseCheckResults: { type: [mongoose.Schema.Types.Mixed], default: [] },
       requestsPerSecond: { type: Number, default: null },
       avgLatency: { type: Number, default: null },
       medianLatency: { type: Number, default: null },
@@ -177,6 +192,28 @@ const testRunSchema = new mongoose.Schema(
     },
   }
 );
+
+testRunSchema.pre('validate', function () {
+  if (this.configuration?.endpoint) {
+    this.configuration.endpoint = protectSensitiveQuery(
+      this.configuration.endpoint,
+      this.configuration.secretQueryNames || []
+    );
+  }
+  if (this.configuration?.body) {
+    this.configuration.body = protectRequestBody(this.configuration.body);
+  }
+  const headers = this.configuration?.headers;
+  if (headers instanceof Map) {
+    for (const [key, value] of headers.entries()) {
+      headers.set(key, protectHeaderValue(key, value, this.configuration.secretHeaders?.some((name) => name.toLowerCase() === key.toLowerCase())));
+    }
+  } else if (headers && typeof headers === 'object') {
+    for (const [key, value] of Object.entries(headers)) {
+      headers[key] = protectHeaderValue(key, value, this.configuration.secretHeaders?.some((name) => name.toLowerCase() === key.toLowerCase()));
+    }
+  }
+});
 
 // Compound index for querying user tests sorted by creation time
 testRunSchema.index({ owner: 1, createdAt: -1 });

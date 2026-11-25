@@ -8,6 +8,9 @@ describe('k6 Summary Metrics Parser Suite', () => {
       iterations: { count: 120, rate: 12.0 },
       http_reqs: { count: 120, rate: 12.0 },
       http_req_failed: { passes: 6, fails: 114, value: 0.05 },
+      apiforge_response_checks: { passes: 18, fails: 2, value: 0.1 },
+      apiforge_response_check_1: { passes: 11, fails: 1, value: 0.0833 },
+      apiforge_response_check_2: { passes: 7, fails: 1, value: 0.125 },
       http_req_duration: {
         avg: 45.2,
         min: 12.1,
@@ -39,6 +42,13 @@ describe('k6 Summary Metrics Parser Suite', () => {
       '200': 114,
       '500': 6,
     });
+    expect(result.checksPassed).toBe(18);
+    expect(result.checksFailed).toBe(2);
+    expect(result.checkFailureRate).toBe(0.1);
+    expect(result.responseCheckResults).toEqual([
+      { index: 0, passed: 11, failed: 1, allPassed: false },
+      { index: 1, passed: 7, failed: 1, allPassed: false },
+    ]);
   });
 
   it('correctly parses valid JSON string input', () => {
