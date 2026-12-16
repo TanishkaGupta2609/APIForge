@@ -8,10 +8,10 @@ export function Alert({
   ...props
 }) {
   const variantStyles = {
-    info: 'bg-indigo-950/40 border-indigo-800/60 text-indigo-200',
-    success: 'bg-emerald-950/40 border-emerald-800/60 text-emerald-200',
-    warning: 'bg-amber-950/40 border-amber-800/60 text-amber-200',
-    danger: 'bg-rose-950/40 border-rose-800/60 text-rose-200',
+    info: 'bg-neutral-950/40 border-neutral-800/60 text-neutral-200',
+    success: 'bg-green-950/30 border-green-800/50 text-green-100',
+    warning: 'bg-neutral-950/40 border-neutral-800/60 text-neutral-200',
+    danger: 'bg-neutral-950/40 border-neutral-800/60 text-neutral-200',
   };
 
   const iconMap = {

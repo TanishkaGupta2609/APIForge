@@ -245,49 +245,49 @@ export function HistoryPage() {
         {/* High-level Statistics Summary Cards */}
         {stats && (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-neutral-900/50 border-neutral-800">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-slate-400">Total Executions</p>
+                  <p className="text-xs font-medium text-neutral-400">Total Executions</p>
                   <p className="text-xl font-bold text-white mt-1">{stats.total ?? 0}</p>
                 </div>
-                <div className="h-9 w-9 rounded-lg bg-indigo-950/60 border border-indigo-800/60 flex items-center justify-center text-indigo-400">
+                <div className="h-9 w-9 rounded-lg bg-neutral-950/60 border border-neutral-800/60 flex items-center justify-center text-neutral-400">
                   <History className="h-5 w-5" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-neutral-900/50 border-neutral-800">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-slate-400">Completed</p>
-                  <p className="text-xl font-bold text-emerald-400 mt-1">{stats.completed ?? 0}</p>
+                  <p className="text-xs font-medium text-neutral-400">Completed</p>
+                  <p className="text-xl font-bold text-neutral-400 mt-1">{stats.completed ?? 0}</p>
                 </div>
-                <div className="h-9 w-9 rounded-lg bg-emerald-950/60 border border-emerald-800/60 flex items-center justify-center text-emerald-400">
+                <div className="h-9 w-9 rounded-lg bg-neutral-950/60 border border-neutral-800/60 flex items-center justify-center text-neutral-400">
                   <CheckCircle2 className="h-5 w-5" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-neutral-900/50 border-neutral-800">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-slate-400">Failed</p>
-                  <p className="text-xl font-bold text-rose-400 mt-1">{stats.failed ?? 0}</p>
+                  <p className="text-xs font-medium text-neutral-400">Failed</p>
+                  <p className="text-xl font-bold text-neutral-400 mt-1">{stats.failed ?? 0}</p>
                 </div>
-                <div className="h-9 w-9 rounded-lg bg-rose-950/60 border border-rose-800/60 flex items-center justify-center text-rose-400">
+                <div className="h-9 w-9 rounded-lg bg-neutral-950/60 border border-neutral-800/60 flex items-center justify-center text-neutral-400">
                   <XCircle className="h-5 w-5" />
                 </div>
               </CardContent>
             </Card>
 
-            <Card className="bg-slate-900/50 border-slate-800">
+            <Card className="bg-neutral-900/50 border-neutral-800">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium text-slate-400">Cancelled / Aborted</p>
-                  <p className="text-xl font-bold text-slate-300 mt-1">{stats.cancelled ?? 0}</p>
+                  <p className="text-xs font-medium text-neutral-400">Cancelled / Aborted</p>
+                  <p className="text-xl font-bold text-neutral-300 mt-1">{stats.cancelled ?? 0}</p>
                 </div>
-                <div className="h-9 w-9 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center justify-center text-slate-400">
+                <div className="h-9 w-9 rounded-lg bg-neutral-800/60 border border-neutral-700/60 flex items-center justify-center text-neutral-400">
                   <Clock className="h-5 w-5" />
                 </div>
               </CardContent>
@@ -296,12 +296,12 @@ export function HistoryPage() {
         )}
 
         {/* Filters and Search Toolbar */}
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className="bg-neutral-900/70 border-neutral-800">
           <CardContent className="p-4 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {/* Search Input */}
               <div className="relative lg:col-span-2">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-500" />
+                <Search className="absolute left-3 top-2.5 h-4 w-4 text-neutral-500" />
                 <label htmlFor={searchInputId} className="sr-only">Search test runs</label>
                 <input
                   id={searchInputId}
@@ -309,13 +309,13 @@ export function HistoryPage() {
                   placeholder="Search by test name or endpoint..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-8 py-1.5 text-xs bg-slate-950/80 border border-slate-700/80 rounded-lg text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+                  className="w-full pl-9 pr-8 py-1.5 text-xs bg-neutral-950/80 border border-neutral-700/80 rounded-lg text-neutral-200 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 focus:border-neutral-500 transition-colors"
                 />
                 {search && (
                   <button
                     type="button"
                     onClick={() => setSearch('')}
-                    className="absolute right-2.5 top-2.5 text-slate-500 hover:text-slate-300"
+                    className="absolute right-2.5 top-2.5 text-neutral-500 hover:text-neutral-300"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -330,7 +330,7 @@ export function HistoryPage() {
                     setStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950/80 border border-slate-700/80 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+                  className="w-full px-3 py-1.5 text-xs bg-neutral-950/80 border border-neutral-700/80 rounded-lg text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-500 focus:border-neutral-500 transition-colors"
                 >
                   <option value="all">All Statuses</option>
                   <option value="completed">Completed</option>
@@ -351,7 +351,7 @@ export function HistoryPage() {
                     setTargetFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950/80 border border-slate-700/80 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors truncate"
+                  className="w-full px-3 py-1.5 text-xs bg-neutral-950/80 border border-neutral-700/80 rounded-lg text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-500 focus:border-neutral-500 transition-colors truncate"
                 >
                   <option value="">All Targets</option>
                   {targets.map((t) => (
@@ -370,7 +370,7 @@ export function HistoryPage() {
                     setDateFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full px-3 py-1.5 text-xs bg-slate-950/80 border border-slate-700/80 rounded-lg text-slate-200 focus:outline-none focus:ring-1 focus:ring-indigo-500 focus:border-indigo-500 transition-colors"
+                  className="w-full px-3 py-1.5 text-xs bg-neutral-950/80 border border-neutral-700/80 rounded-lg text-neutral-200 focus:outline-none focus:ring-1 focus:ring-neutral-500 focus:border-neutral-500 transition-colors"
                 >
                   <option value="all">All Time</option>
                   <option value="24h">Past 24 Hours</option>
@@ -381,9 +381,9 @@ export function HistoryPage() {
             </div>
 
             {/* Sub-toolbar: Sort order and Reset actions */}
-            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800/80 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-neutral-800/80 text-xs">
               <div className="flex items-center gap-2">
-                <span className="text-slate-500 flex items-center gap-1">
+                <span className="text-neutral-500 flex items-center gap-1">
                   <ArrowUpDown className="h-3 w-3" /> Sort:
                 </span>
                 <select
@@ -394,14 +394,14 @@ export function HistoryPage() {
                     setSortOrder(order);
                     setPage(1);
                   }}
-                  className="bg-transparent text-slate-300 border-none focus:ring-0 cursor-pointer pr-4 py-0.5 text-xs font-medium"
+                  className="bg-transparent text-neutral-300 border-none focus:ring-0 cursor-pointer pr-4 py-0.5 text-xs font-medium"
                 >
-                  <option value="createdAt:desc" className="bg-slate-900">Newest First</option>
-                  <option value="createdAt:asc" className="bg-slate-900">Oldest First</option>
-                  <option value="name:asc" className="bg-slate-900">Name (A-Z)</option>
-                  <option value="name:desc" className="bg-slate-900">Name (Z-A)</option>
-                  <option value="duration:desc" className="bg-slate-900">Duration (High-Low)</option>
-                  <option value="vus:desc" className="bg-slate-900">VUs (High-Low)</option>
+                  <option value="createdAt:desc" className="bg-neutral-900">Newest First</option>
+                  <option value="createdAt:asc" className="bg-neutral-900">Oldest First</option>
+                  <option value="name:asc" className="bg-neutral-900">Name (A-Z)</option>
+                  <option value="name:desc" className="bg-neutral-900">Name (Z-A)</option>
+                  <option value="duration:desc" className="bg-neutral-900">Duration (High-Low)</option>
+                  <option value="vus:desc" className="bg-neutral-900">VUs (High-Low)</option>
                 </select>
               </div>
 
@@ -411,7 +411,7 @@ export function HistoryPage() {
                     variant="ghost"
                     size="sm"
                     onClick={handleResetFilters}
-                    className="text-slate-400 hover:text-white h-7 px-2 text-xs"
+                    className="text-neutral-400 hover:text-white h-7 px-2 text-xs"
                   >
                     Reset Filters
                   </Button>
@@ -422,7 +422,7 @@ export function HistoryPage() {
                   onClick={fetchHistory}
                   disabled={isLoading}
                   leftIcon={<RefreshCw className={`h-3 w-3 ${isLoading ? 'animate-spin' : ''}`} />}
-                  className="h-7 px-2.5 text-xs border-slate-700/80"
+                  className="h-7 px-2.5 text-xs border-neutral-700/80"
                 >
                   Refresh
                 </Button>
@@ -432,23 +432,23 @@ export function HistoryPage() {
         </Card>
 
         {/* History Table / List */}
-        <Card className="bg-slate-900/60 border-slate-800 overflow-hidden">
+        <Card className="bg-neutral-900/60 border-neutral-800 overflow-hidden">
           {isLoading ? (
             <div className="p-6 space-y-4">
-              <Skeleton className="h-10 w-full rounded-lg bg-slate-800/60" />
-              <Skeleton className="h-14 w-full rounded-lg bg-slate-800/40" />
-              <Skeleton className="h-14 w-full rounded-lg bg-slate-800/40" />
-              <Skeleton className="h-14 w-full rounded-lg bg-slate-800/40" />
+              <Skeleton className="h-10 w-full rounded-lg bg-neutral-800/60" />
+              <Skeleton className="h-14 w-full rounded-lg bg-neutral-800/40" />
+              <Skeleton className="h-14 w-full rounded-lg bg-neutral-800/40" />
+              <Skeleton className="h-14 w-full rounded-lg bg-neutral-800/40" />
             </div>
           ) : testRuns.length === 0 ? (
             <div className="p-12 text-center space-y-3">
-              <div className="h-12 w-12 rounded-xl bg-slate-800/50 border border-slate-700/60 flex items-center justify-center mx-auto text-slate-400">
+              <div className="h-12 w-12 rounded-xl bg-neutral-800/50 border border-neutral-700/60 flex items-center justify-center mx-auto text-neutral-400">
                 <History className="h-6 w-6" />
               </div>
               <h4 className="text-sm font-semibold text-white">
                 {hasActiveFilters ? 'No matching test runs' : 'No execution history yet'}
               </h4>
-              <p className="text-xs text-slate-400 max-w-sm mx-auto leading-relaxed">
+              <p className="text-xs text-neutral-400 max-w-sm mx-auto leading-relaxed">
                 {hasActiveFilters
                   ? 'No test runs match your active search and filter combinations. Try clearing some filters.'
                   : 'Execute a load test from the Test Runs page or built-in Demo sandbox to build your execution history.'}
@@ -458,7 +458,7 @@ export function HistoryPage() {
                   variant="outline"
                   size="sm"
                   onClick={handleResetFilters}
-                  className="mt-2 text-xs border-slate-700"
+                  className="mt-2 text-xs border-neutral-700"
                 >
                   Clear all filters
                 </Button>
@@ -478,7 +478,7 @@ export function HistoryPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-xs">
                 <thead>
-                  <tr className="border-b border-slate-800 bg-slate-950/60 text-slate-400 font-medium">
+                  <tr className="border-b border-neutral-800 bg-neutral-950/60 text-neutral-400 font-medium">
                     <th className="py-3 px-4">Status</th>
                     <th className="py-3 px-4">Test Run</th>
                     <th className="py-3 px-4">Target API</th>
@@ -488,7 +488,7 @@ export function HistoryPage() {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/60">
+                <tbody className="divide-y divide-neutral-800/60">
                   {testRuns.map((run) => {
                     const runId = run._id || run.id;
                     const metrics = run.metrics;
@@ -499,14 +499,14 @@ export function HistoryPage() {
                     return (
                       <tr
                         key={runId}
-                        className="hover:bg-slate-800/30 transition-colors group"
+                        className="hover:bg-neutral-800/30 transition-colors group"
                       >
                         {/* Status */}
                         <td className="py-3 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
                             <Badge status={run.status} size="sm" dot />
                             {run.isSimulated && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-950/60 border border-amber-800/60 text-amber-300 font-mono">
+                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-950/60 border border-neutral-800/60 text-neutral-300 font-mono">
                                 SIM
                               </span>
                             )}
@@ -515,21 +515,21 @@ export function HistoryPage() {
 
                         {/* Test Name & ID */}
                         <td className="py-3 px-4">
-                          <div className="font-medium text-slate-100 group-hover:text-indigo-300 transition-colors truncate max-w-[180px]">
+                          <div className="font-medium text-neutral-100 group-hover:text-neutral-300 transition-colors truncate max-w-[180px]">
                             {run.name}
                           </div>
-                          <div className="text-[10px] text-slate-500 font-mono truncate max-w-[140px]">
+                          <div className="text-[10px] text-neutral-500 font-mono truncate max-w-[140px]">
                             {runId}
                           </div>
                         </td>
 
                         {/* Target API & Endpoint */}
                         <td className="py-3 px-4">
-                          <div className="text-slate-200 font-medium truncate max-w-[200px]">
+                          <div className="text-neutral-200 font-medium truncate max-w-[200px]">
                             {targetName}
                           </div>
-                          <div className="text-[11px] text-slate-400 font-mono truncate max-w-[220px]">
-                            <span className="text-indigo-400 font-bold mr-1">
+                          <div className="text-[11px] text-neutral-400 font-mono truncate max-w-[220px]">
+                            <span className="text-neutral-400 font-bold mr-1">
                               {config.method || 'GET'}
                             </span>
                             {config.endpoint || '/'}
@@ -538,10 +538,10 @@ export function HistoryPage() {
 
                         {/* Workload Profile */}
                         <td className="py-3 px-4 whitespace-nowrap">
-                          <div className="text-slate-300 font-mono">
+                          <div className="text-neutral-300 font-mono">
                             {config.vus || '—'} VUs
                           </div>
-                          <div className="text-[11px] text-slate-500">
+                          <div className="text-[11px] text-neutral-500">
                             {config.duration ? `${config.duration}s duration` : '—'}
                           </div>
                         </td>
@@ -551,26 +551,26 @@ export function HistoryPage() {
                           {metrics ? (
                             <div className="space-y-0.5">
                               <div className="flex items-center gap-2">
-                                <span className="text-slate-200 font-semibold font-mono">
+                                <span className="text-neutral-200 font-semibold font-mono">
                                   {metrics.avgLatency != null
                                     ? `${metrics.avgLatency.toFixed(1)}ms`
                                     : '—'}
                                 </span>
-                                <span className="text-[10px] text-slate-400">avg</span>
-                                <span className="text-slate-300 font-mono">
+                                <span className="text-[10px] text-neutral-400">avg</span>
+                                <span className="text-neutral-300 font-mono">
                                   {metrics.requestsPerSecond != null
                                     ? `${metrics.requestsPerSecond.toFixed(1)} req/s`
                                     : '—'}
                                 </span>
                               </div>
-                              <div className="flex items-center gap-2 text-[10px] text-slate-500 font-mono">
+                              <div className="flex items-center gap-2 text-[10px] text-neutral-500 font-mono">
                                 <span>{metrics.totalRequests ?? 0} reqs</span>
                                 {metrics.failureRate != null && (
                                   <span
                                     className={
                                       metrics.failureRate > 0
-                                        ? 'text-rose-400'
-                                        : 'text-emerald-400'
+                                        ? 'text-neutral-400'
+                                        : 'text-neutral-400'
                                     }
                                   >
                                     {(metrics.failureRate * 100).toFixed(1)}% err
@@ -579,12 +579,12 @@ export function HistoryPage() {
                               </div>
                             </div>
                           ) : (
-                            <span className="text-slate-500 italic">No metrics recorded</span>
+                            <span className="text-neutral-500 italic">No metrics recorded</span>
                           )}
                         </td>
 
                         {/* Date */}
-                        <td className="py-3 px-4 whitespace-nowrap text-slate-400 text-[11px]">
+                        <td className="py-3 px-4 whitespace-nowrap text-neutral-400 text-[11px]">
                           {formatDate(run.createdAt)}
                         </td>
 
@@ -596,7 +596,7 @@ export function HistoryPage() {
                               variant="ghost"
                               size="sm"
                               to={`/results/${runId}`}
-                              className="h-7 w-7 p-0 text-slate-400 hover:text-indigo-400"
+                              className="h-7 w-7 p-0 text-neutral-400 hover:text-neutral-400"
                               title="View performance report"
                             >
                               <ExternalLink className="h-3.5 w-3.5" />
@@ -609,7 +609,7 @@ export function HistoryPage() {
                                   variant="ghost"
                                   size="sm"
                                   to={`/compare?baseRunId=${runId}`}
-                                  className="h-7 w-7 p-0 text-slate-400 hover:text-amber-400"
+                                  className="h-7 w-7 p-0 text-neutral-400 hover:text-neutral-400"
                                   title="Compare against another run"
                                 >
                                   <ArrowLeftRight className="h-3.5 w-3.5" />
@@ -618,7 +618,7 @@ export function HistoryPage() {
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => resultService.exportResult(runId, 'html')}
-                                  className="h-7 w-7 p-0 text-slate-400 hover:text-cyan-400"
+                                  className="h-7 w-7 p-0 text-neutral-400 hover:text-neutral-400"
                                   title="Download standalone HTML performance report"
                                 >
                                   <Download className="h-3.5 w-3.5" />
@@ -631,7 +631,7 @@ export function HistoryPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => setRerunModal({ isOpen: true, run, isSubmitting: false })}
-                              className="h-7 w-7 p-0 text-slate-400 hover:text-emerald-400"
+                              className="h-7 w-7 p-0 text-neutral-400 hover:text-neutral-400"
                               title="Clone and re-run this configuration"
                             >
                               <RotateCcw className="h-3.5 w-3.5" />
@@ -643,7 +643,7 @@ export function HistoryPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => setDeleteModal({ isOpen: true, run, isSubmitting: false })}
-                                className="h-7 w-7 p-0 text-slate-400 hover:text-rose-400"
+                                className="h-7 w-7 p-0 text-neutral-400 hover:text-neutral-400"
                                 title="Delete from history"
                               >
                                 <Trash2 className="h-3.5 w-3.5" />
@@ -661,7 +661,7 @@ export function HistoryPage() {
 
           {/* Pagination Controls */}
           {pagination.total > 0 && (
-            <div className="p-4 border-t border-slate-800 bg-slate-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
+            <div className="p-4 border-t border-neutral-800 bg-neutral-950/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-neutral-400">
               <div className="flex items-center gap-3">
                 <span>
                   Showing{' '}
@@ -683,7 +683,7 @@ export function HistoryPage() {
                       setLimit(Number(e.target.value));
                       setPage(1);
                     }}
-                    className="bg-slate-900 border border-slate-700/80 rounded px-2 py-0.5 text-xs text-slate-200 focus:outline-none"
+                    className="bg-neutral-900 border border-neutral-700/80 rounded px-2 py-0.5 text-xs text-neutral-200 focus:outline-none"
                   >
                     <option value={5}>5</option>
                     <option value={10}>10</option>
@@ -700,11 +700,11 @@ export function HistoryPage() {
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   disabled={!pagination.hasPrev || isLoading}
                   leftIcon={<ChevronLeft className="h-3.5 w-3.5" />}
-                  className="h-7 px-2.5 text-xs border-slate-700/80"
+                  className="h-7 px-2.5 text-xs border-neutral-700/80"
                 >
                   Previous
                 </Button>
-                <span className="px-2 text-slate-400">
+                <span className="px-2 text-neutral-400">
                   Page <strong className="text-white">{pagination.page}</strong> of{' '}
                   <strong className="text-white">{pagination.totalPages}</strong>
                 </span>
@@ -714,7 +714,7 @@ export function HistoryPage() {
                   onClick={() => setPage((p) => p + 1)}
                   disabled={!pagination.hasNext || isLoading}
                   rightIcon={<ChevronRight className="h-3.5 w-3.5" />}
-                  className="h-7 px-2.5 text-xs border-slate-700/80"
+                  className="h-7 px-2.5 text-xs border-neutral-700/80"
                 >
                   Next
                 </Button>
@@ -730,25 +730,25 @@ export function HistoryPage() {
           title="Confirm Safe Re-run"
         >
           <div className="space-y-4">
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-neutral-300 leading-relaxed">
               Are you sure you want to clone this test configuration and queue a new execution run?
             </p>
 
             {rerunModal.run && (
-              <div className="p-3 rounded-lg bg-slate-950/80 border border-slate-800 text-xs space-y-1.5">
+              <div className="p-3 rounded-lg bg-neutral-950/80 border border-neutral-800 text-xs space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Test Name:</span>
+                  <span className="text-neutral-400">Test Name:</span>
                   <span className="text-white font-medium">{rerunModal.run.name}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Target API:</span>
-                  <span className="text-slate-200 font-mono">
+                  <span className="text-neutral-400">Target API:</span>
+                  <span className="text-neutral-200 font-mono">
                     {rerunModal.run.target?.name || rerunModal.run.configuration?.targetSnapshot?.name}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Configuration:</span>
-                  <span className="text-indigo-400 font-mono">
+                  <span className="text-neutral-400">Configuration:</span>
+                  <span className="text-neutral-400 font-mono">
                     {rerunModal.run.configuration?.vus} VUs · {rerunModal.run.configuration?.duration}s
                   </span>
                 </div>
@@ -784,8 +784,8 @@ export function HistoryPage() {
           title="Delete Test Run"
         >
           <div className="space-y-4">
-            <div className="flex items-start gap-3 p-3 rounded-lg bg-rose-950/40 border border-rose-900/60 text-xs text-rose-200">
-              <AlertTriangle className="h-4 w-4 text-rose-400 shrink-0 mt-0.5" />
+            <div className="flex items-start gap-3 p-3 rounded-lg bg-neutral-950/40 border border-neutral-900/60 text-xs text-neutral-200">
+              <AlertTriangle className="h-4 w-4 text-neutral-400 shrink-0 mt-0.5" />
               <p>
                 This action is irreversible. All stored performance metrics and latency timelines
                 associated with this test run will be permanently removed.
@@ -793,8 +793,8 @@ export function HistoryPage() {
             </div>
 
             {deleteModal.run && (
-              <div className="p-3 rounded-lg bg-slate-950/80 border border-slate-800 text-xs space-y-1">
-                <span className="text-slate-400">Deleting:</span>
+              <div className="p-3 rounded-lg bg-neutral-950/80 border border-neutral-800 text-xs space-y-1">
+                <span className="text-neutral-400">Deleting:</span>
                 <p className="text-white font-medium">{deleteModal.run.name}</p>
               </div>
             )}

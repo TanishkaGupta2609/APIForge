@@ -190,11 +190,11 @@ export function ResultsPage() {
             <div className="flex items-center gap-2">
               <Badge status={testRun.status} dot />
               {testRun.isSimulated ? (
-                <span className="text-[10px] font-mono uppercase bg-amber-950/70 text-amber-300 border border-amber-800/60 rounded px-2 py-0.5">
+                <span className="text-[10px] font-mono uppercase bg-neutral-950/70 text-neutral-300 border border-neutral-800/60 rounded px-2 py-0.5">
                   Stage 6 Simulation
                 </span>
               ) : isCompleted ? (
-                <span className="text-[10px] font-mono uppercase bg-emerald-950/70 text-emerald-300 border border-emerald-800/60 rounded px-2 py-0.5">
+                <span className="text-[10px] font-mono uppercase bg-neutral-950/70 text-neutral-300 border border-neutral-800/60 rounded px-2 py-0.5">
                   Real k6 Engine
                 </span>
               ) : null}
@@ -272,18 +272,18 @@ export function ResultsPage() {
 
         {/* Live Execution Progress Banner */}
         {(isRunning || isQueued) && (
-          <div className="p-4 rounded-xl border border-amber-800/60 bg-amber-950/30 text-amber-200 text-xs">
+          <div className="p-4 rounded-xl border border-neutral-800/60 bg-neutral-950/30 text-neutral-200 text-xs">
             <div className="flex items-center justify-between mb-2">
               <div className="flex items-center gap-2 font-semibold">
-                <Zap className="h-4 w-4 text-amber-400 animate-pulse" />
+                <Zap className="h-4 w-4 text-neutral-400 animate-pulse" />
                 <span>{testRun.progress?.stage || 'Workload Executing'}</span>
-                <span className="text-amber-400 font-mono">— {testRun.progress?.message}</span>
+                <span className="text-neutral-400 font-mono">— {testRun.progress?.message}</span>
               </div>
-              <span className="font-mono font-bold text-amber-300">{testRun.progress?.percent || 5}%</span>
+              <span className="font-mono font-bold text-neutral-300">{testRun.progress?.percent || 5}%</span>
             </div>
-            <div className="w-full h-2 rounded-full bg-slate-900 overflow-hidden">
+            <div className="w-full h-2 rounded-full bg-neutral-900 overflow-hidden">
               <div
-                className="h-full bg-amber-400 animate-pulse transition-all duration-300"
+                className="h-full bg-neutral-400 animate-pulse transition-all duration-300"
                 style={{ width: `${testRun.progress?.percent || 10}%` }}
               />
             </div>
@@ -292,17 +292,17 @@ export function ResultsPage() {
 
         {/* Failure / Cancellation Diagnostic Alert */}
         {(isFailed || isCancelled) && testRun.error && (
-          <div className="p-4 rounded-xl border border-rose-800/60 bg-rose-950/30 text-rose-200">
+          <div className="p-4 rounded-xl border border-neutral-800/60 bg-neutral-950/30 text-neutral-200">
             <div className="flex items-start gap-3">
-              <XCircle className="h-5 w-5 text-rose-400 shrink-0 mt-0.5" />
+              <XCircle className="h-5 w-5 text-neutral-400 shrink-0 mt-0.5" />
               <div className="space-y-1">
                 <div className="flex items-center gap-2 font-semibold text-sm text-white">
                   <span>Execution Aborted: {testRun.error.category}</span>
                 </div>
-                <p className="text-xs text-rose-300 leading-relaxed">
+                <p className="text-xs text-neutral-300 leading-relaxed">
                   {testRun.error.message || 'The load-testing worker encountered an error.'}
                 </p>
-                <div className="pt-2 text-[11px] text-slate-400 font-mono">
+                <div className="pt-2 text-[11px] text-neutral-400 font-mono">
                   Tip: Verify target endpoint availability, port bindings, and SSRF restrictions.
                 </div>
               </div>
@@ -314,11 +314,11 @@ export function ResultsPage() {
         <Card className="p-5">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1.5">
-              <div className="text-xs uppercase tracking-wider text-slate-400 font-semibold flex items-center gap-2">
-                <Server className="h-3.5 w-3.5 text-indigo-400" /> Target Endpoint Under Load
+              <div className="text-xs uppercase tracking-wider text-neutral-400 font-semibold flex items-center gap-2">
+                <Server className="h-3.5 w-3.5 text-neutral-400" /> Target Endpoint Under Load
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-indigo-950/80 border border-indigo-700/60 text-indigo-300">
+                <span className="px-2 py-0.5 rounded font-mono font-bold text-xs bg-neutral-950/80 border border-neutral-700/60 text-neutral-300">
                   {configuration?.method || 'GET'}
                 </span>
                 <code className="text-sm font-mono text-white font-medium break-all">
@@ -328,18 +328,18 @@ export function ResultsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs font-mono">
-              <div className="px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
-                <span className="text-slate-500">Virtual Users: </span>
-                <span className="text-indigo-400 font-bold">{configuration?.vus} VUs</span>
+              <div className="px-3 py-1.5 rounded-lg bg-neutral-950/70 border border-neutral-800">
+                <span className="text-neutral-500">Virtual Users: </span>
+                <span className="text-neutral-400 font-bold">{configuration?.vus} VUs</span>
               </div>
-              <div className="px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
-                <span className="text-slate-500">Duration: </span>
-                <span className="text-indigo-400 font-bold">{configuration?.duration}s</span>
+              <div className="px-3 py-1.5 rounded-lg bg-neutral-950/70 border border-neutral-800">
+                <span className="text-neutral-500">Duration: </span>
+                <span className="text-neutral-400 font-bold">{configuration?.duration}s</span>
               </div>
               {configuration?.rampUpDuration > 0 && (
-                <div className="px-3 py-1.5 rounded-lg bg-slate-950/70 border border-slate-800">
-                  <span className="text-slate-500">Ramp Up: </span>
-                  <span className="text-indigo-400 font-bold">{configuration.rampUpDuration}s</span>
+                <div className="px-3 py-1.5 rounded-lg bg-neutral-950/70 border border-neutral-800">
+                  <span className="text-neutral-500">Ramp Up: </span>
+                  <span className="text-neutral-400 font-bold">{configuration.rampUpDuration}s</span>
                 </div>
               )}
             </div>
@@ -350,7 +350,7 @@ export function ResultsPage() {
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* Card 1: Total Requests */}
           <Card className="p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-mono font-semibold block">
               TOTAL REQUESTS
             </span>
             <div className="mt-1 text-xl font-bold font-mono text-white">
@@ -358,27 +358,27 @@ export function ResultsPage() {
                 ? metrics.totalRequests.toLocaleString()
                 : '—'}
             </div>
-            <div className="mt-1 text-[11px] text-emerald-400 font-mono">
+            <div className="mt-1 text-[11px] text-neutral-400 font-mono">
               {metrics?.successfulRequests?.toLocaleString() || 0} success
             </div>
           </Card>
 
           {/* Card 2: Throughput */}
           <Card className="p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-mono font-semibold block">
               THROUGHPUT
             </span>
-            <div className="mt-1 text-xl font-bold font-mono text-indigo-400">
+            <div className="mt-1 text-xl font-bold font-mono text-neutral-400">
               {metrics?.requestsPerSecond !== null && metrics?.requestsPerSecond !== undefined
                 ? `${metrics.requestsPerSecond}`
                 : '—'}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400 font-mono">req / second</div>
+            <div className="mt-1 text-[11px] text-neutral-400 font-mono">req / second</div>
           </Card>
 
           {/* Card 3: Avg Latency */}
           <Card className="p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-mono font-semibold block">
               AVG LATENCY
             </span>
             <div className="mt-1 text-xl font-bold font-mono text-white">
@@ -386,82 +386,82 @@ export function ResultsPage() {
                 ? `${metrics.avgLatency}ms`
                 : '—'}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400 font-mono">
+            <div className="mt-1 text-[11px] text-neutral-400 font-mono">
               med: {metrics?.medianLatency !== null && metrics?.medianLatency !== undefined ? `${metrics.medianLatency}ms` : '—'}
             </div>
           </Card>
 
           {/* Card 4: p95 Latency */}
           <Card className="p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-mono font-semibold block">
               P95 LATENCY
             </span>
-            <div className="mt-1 text-xl font-bold font-mono text-amber-400">
+            <div className="mt-1 text-xl font-bold font-mono text-neutral-400">
               {metrics?.p95Latency !== null && metrics?.p95Latency !== undefined
                 ? `${metrics.p95Latency}ms`
                 : '—'}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400 font-mono">
+            <div className="mt-1 text-[11px] text-neutral-400 font-mono">
               p90: {metrics?.p90Latency !== null && metrics?.p90Latency !== undefined ? `${metrics.p90Latency}ms` : '—'}
             </div>
           </Card>
 
           {/* Card 5: Failure Rate */}
           <Card className="p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-mono font-semibold block">
               FAILURE RATE
             </span>
             <div
               className={`mt-1 text-xl font-bold font-mono ${
-                metrics?.failureRate > 0 ? 'text-rose-400' : 'text-emerald-400'
+                metrics?.failureRate > 0 ? 'text-neutral-400' : 'text-neutral-400'
               }`}
             >
               {metrics?.failureRate !== null && metrics?.failureRate !== undefined
                 ? `${(metrics.failureRate * 100).toFixed(2)}%`
                 : '—'}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400 font-mono">
+            <div className="mt-1 text-[11px] text-neutral-400 font-mono">
               {metrics?.failedRequests || 0} failed reqs
             </div>
           </Card>
 
           {/* Card 6: Network Errors */}
           <Card className="p-3.5">
-            <span className="text-[10px] uppercase tracking-wider text-slate-500 font-mono font-semibold block">
+            <span className="text-[10px] uppercase tracking-wider text-neutral-500 font-mono font-semibold block">
               NETWORK ERRORS
             </span>
             <div
               className={`mt-1 text-xl font-bold font-mono ${
-                metrics?.networkErrors > 0 ? 'text-rose-400' : 'text-slate-300'
+                metrics?.networkErrors > 0 ? 'text-neutral-400' : 'text-neutral-300'
               }`}
             >
               {metrics?.networkErrors ?? 0}
             </div>
-            <div className="mt-1 text-[11px] text-slate-400 font-mono">Transport failures</div>
+            <div className="mt-1 text-[11px] text-neutral-400 font-mono">Transport failures</div>
           </Card>
         </div>
 
         {configuration?.responseChecks?.length > 0 && (
-          <Card className="p-4 border-cyan-900/40 bg-cyan-950/10" aria-label="Response validation results">
+          <Card className="p-4 border-neutral-900/40 bg-neutral-950/10" aria-label="Response validation results">
             <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
               <div>
-                <h2 className="text-sm font-semibold text-slate-100">Response validation</h2>
-                <p className="text-xs text-slate-400 mt-1">Assertion outcomes are separate from HTTP request failures.</p>
+                <h2 className="text-sm font-semibold text-neutral-100">Response validation</h2>
+                <p className="text-xs text-neutral-400 mt-1">Assertion outcomes are separate from HTTP request failures.</p>
               </div>
               <Badge variant={metrics?.validationPassed === false ? 'danger' : metrics?.validationPassed === true ? 'success' : 'neutral'}>
                 {metrics?.validationPassed === false ? 'Checks failed' : metrics?.validationPassed === true ? 'Checks passed' : 'No check samples'}
               </Badge>
             </div>
             <div className="grid grid-cols-3 gap-3 text-xs">
-              <div><span className="block text-slate-500">Passed</span><strong className="text-emerald-300">{metrics?.checksPassed ?? 0}</strong></div>
-              <div><span className="block text-slate-500">Failed</span><strong className="text-rose-300">{metrics?.checksFailed ?? 0}</strong></div>
-              <div><span className="block text-slate-500">Failure rate</span><strong className="text-slate-200">{((metrics?.checkFailureRate ?? 0) * 100).toFixed(1)}%</strong></div>
+              <div><span className="block text-neutral-500">Passed</span><strong className="text-neutral-300">{metrics?.checksPassed ?? 0}</strong></div>
+              <div><span className="block text-neutral-500">Failed</span><strong className="text-neutral-300">{metrics?.checksFailed ?? 0}</strong></div>
+              <div><span className="block text-neutral-500">Failure rate</span><strong className="text-neutral-200">{((metrics?.checkFailureRate ?? 0) * 100).toFixed(1)}%</strong></div>
             </div>
-            {metrics?.checksFailed > 0 && <p className="mt-3 text-xs text-rose-300">{metrics.checksFailed} response assertion(s) failed. Review the configured checks below and compare against the API response behavior.</p>}
-            <ul className="mt-3 space-y-1 text-xs text-slate-400">
+            {metrics?.checksFailed > 0 && <p className="mt-3 text-xs text-neutral-300">{metrics.checksFailed} response assertion(s) failed. Review the configured checks below and compare against the API response behavior.</p>}
+            <ul className="mt-3 space-y-1 text-xs text-neutral-400">
               {configuration.responseChecks.map((criterion, index) => {
                 const outcome = metrics?.responseCheckResults?.find((result) => result.index === index);
-                return <li key={index} className="flex flex-wrap justify-between gap-2"><span>Check {index + 1}: {criterion.type.replaceAll('_', ' ')}</span><span className={outcome?.allPassed ? 'text-emerald-300' : outcome ? 'text-rose-300' : 'text-slate-500'}>{outcome ? `${outcome.passed} passed · ${outcome.failed} failed` : 'No samples recorded'}</span></li>;
+                return <li key={index} className="flex flex-wrap justify-between gap-2"><span>Check {index + 1}: {criterion.type.replaceAll('_', ' ')}</span><span className={outcome?.allPassed ? 'text-neutral-300' : outcome ? 'text-neutral-300' : 'text-neutral-500'}>{outcome ? `${outcome.passed} passed · ${outcome.failed} failed` : 'No samples recorded'}</span></li>;
               })}
             </ul>
           </Card>
@@ -469,11 +469,11 @@ export function ResultsPage() {
 
         {/* Threshold Evaluation Check Panel */}
         {thresholds?.hasThresholds && (
-          <Card className="p-4 border-indigo-900/40 bg-indigo-950/20">
+          <Card className="p-4 border-neutral-900/40 bg-neutral-950/20">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-indigo-400" />
-                <span className="text-xs font-semibold uppercase tracking-wider text-slate-200">
+                <Shield className="h-4 w-4 text-neutral-400" />
+                <span className="text-xs font-semibold uppercase tracking-wider text-neutral-200">
                   Threshold SLA Validation
                 </span>
               </div>
@@ -488,8 +488,8 @@ export function ResultsPage() {
                   key={idx}
                   className={`p-3 rounded-lg border flex items-center justify-between ${
                     rule.passed
-                      ? 'bg-emerald-950/20 border-emerald-800/40 text-emerald-200'
-                      : 'bg-rose-950/20 border-rose-800/40 text-rose-200'
+                      ? 'bg-neutral-950/20 border-neutral-800/40 text-neutral-200'
+                      : 'bg-neutral-950/20 border-neutral-800/40 text-neutral-200'
                   }`}
                 >
                   <div>
@@ -499,9 +499,9 @@ export function ResultsPage() {
                     </span>
                   </div>
                   {rule.passed ? (
-                    <CheckCircle2 className="h-4 w-4 text-emerald-400" />
+                    <CheckCircle2 className="h-4 w-4 text-neutral-400" />
                   ) : (
-                    <AlertTriangle className="h-4 w-4 text-rose-400" />
+                    <AlertTriangle className="h-4 w-4 text-neutral-400" />
                   )}
                 </div>
               ))}
@@ -515,7 +515,7 @@ export function ResultsPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Activity className="h-4 w-4 text-indigo-400" /> Response Time Percentiles Breakdown
+                <Activity className="h-4 w-4 text-neutral-400" /> Response Time Percentiles Breakdown
               </CardTitle>
               <CardDescription className="text-xs">
                 Min, Median, Average, p90, p95, and Maximum latency percentiles in milliseconds
@@ -530,7 +530,7 @@ export function ResultsPage() {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Layers className="h-4 w-4 text-emerald-400" /> HTTP Status & Response Health
+                <Layers className="h-4 w-4 text-neutral-400" /> HTTP Status & Response Health
               </CardTitle>
               <CardDescription className="text-xs">
                 Breakdown of successful 2xx responses versus 4xx/5xx HTTP error statuses
@@ -545,7 +545,7 @@ export function ResultsPage() {
           <Card className="lg:col-span-2">
             <CardHeader className="pb-2">
               <CardTitle className="text-sm flex items-center gap-2">
-                <Clock className="h-4 w-4 text-indigo-400" /> Workload Throughput & Concurrency Timeline
+                <Clock className="h-4 w-4 text-neutral-400" /> Workload Throughput & Concurrency Timeline
               </CardTitle>
               <CardDescription className="text-xs">
                 Throughput (req/s) and Virtual User (VU) progression curve over the test duration
@@ -560,51 +560,51 @@ export function ResultsPage() {
         {/* Detailed Configuration & Diagnostics Drawer */}
         <Card className="p-4">
           <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-              <Terminal className="h-4 w-4 text-indigo-400" /> Execution Metadata & Raw Configuration
+            <div className="flex items-center gap-2 text-xs font-semibold text-neutral-300">
+              <Terminal className="h-4 w-4 text-neutral-400" /> Execution Metadata & Raw Configuration
             </div>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => setShowRawMetrics((prev) => !prev)}
-              className="text-xs text-indigo-400 hover:text-indigo-300"
+              className="text-xs text-neutral-400 hover:text-neutral-300"
             >
               {showRawMetrics ? 'Hide Raw JSON' : 'View Raw Summary JSON'}
             </Button>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs font-mono">
-            <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-slate-500 block text-[10px]">TIMESTAMPS</span>
-              <div className="text-slate-300 mt-1">
+            <div className="p-3 rounded-lg bg-neutral-950/60 border border-neutral-800">
+              <span className="text-neutral-500 block text-[10px]">TIMESTAMPS</span>
+              <div className="text-neutral-300 mt-1">
                 <div>Started: {testRun.startTime ? new Date(testRun.startTime).toLocaleTimeString() : '—'}</div>
                 <div>Ended: {testRun.endTime ? new Date(testRun.endTime).toLocaleTimeString() : '—'}</div>
                 <div>Actual Runtime: {testRun.actualDurationMs ? `${(testRun.actualDurationMs / 1000).toFixed(2)}s` : '—'}</div>
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-slate-500 block text-[10px]">REQUEST HEADERS</span>
-              <div className="text-slate-300 mt-1 truncate">
+            <div className="p-3 rounded-lg bg-neutral-950/60 border border-neutral-800">
+              <span className="text-neutral-500 block text-[10px]">REQUEST HEADERS</span>
+              <div className="text-neutral-300 mt-1 truncate">
                 {configuration?.headers && Object.keys(configuration.headers).length > 0 ? (
                   Object.entries(configuration.headers).map(([k, v]) => (
                     <div key={k} className="truncate">
-                      <span className="text-indigo-400">{k}:</span> {v}
+                      <span className="text-neutral-400">{k}:</span> {v}
                     </div>
                   ))
                 ) : (
-                  <span className="text-slate-500">No custom headers configured</span>
+                  <span className="text-neutral-500">No custom headers configured</span>
                 )}
               </div>
             </div>
 
-            <div className="p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-              <span className="text-slate-500 block text-[10px]">REQUEST BODY</span>
-              <div className="text-slate-300 mt-1 max-h-16 overflow-y-auto">
+            <div className="p-3 rounded-lg bg-neutral-950/60 border border-neutral-800">
+              <span className="text-neutral-500 block text-[10px]">REQUEST BODY</span>
+              <div className="text-neutral-300 mt-1 max-h-16 overflow-y-auto">
                 {configuration?.body ? (
                   <pre className="text-[11px]">{configuration.body}</pre>
                 ) : (
-                  <span className="text-slate-500">None (Empty payload)</span>
+                  <span className="text-neutral-500">None (Empty payload)</span>
                 )}
               </div>
             </div>
@@ -612,8 +612,8 @@ export function ResultsPage() {
 
           {/* Raw JSON metrics inspector */}
           {showRawMetrics && (
-            <div className="mt-4 pt-4 border-t border-slate-800">
-              <pre className="p-3 rounded-lg bg-slate-950 font-mono text-[11px] text-slate-300 overflow-x-auto max-h-80">
+            <div className="mt-4 pt-4 border-t border-neutral-800">
+              <pre className="p-3 rounded-lg bg-neutral-950 font-mono text-[11px] text-neutral-300 overflow-x-auto max-h-80">
                 {JSON.stringify(metrics, null, 2)}
               </pre>
             </div>

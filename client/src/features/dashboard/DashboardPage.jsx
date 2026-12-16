@@ -76,22 +76,22 @@ export function DashboardPage() {
               <Card key={idx}>
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-slate-400">{stat.label}</span>
-                    <div className="h-8 w-8 rounded-lg bg-indigo-950/60 border border-indigo-800/40 flex items-center justify-center text-indigo-400">
+                    <span className="text-xs font-medium text-neutral-400">{stat.label}</span>
+                    <div className="h-8 w-8 rounded-lg bg-neutral-950/60 border border-neutral-800/40 flex items-center justify-center text-neutral-400">
                       <Icon className="h-4 w-4" />
                     </div>
                   </div>
                   <div className="mt-2 text-2xl font-bold text-white tracking-tight">
                     {stat.isStatus ? (
-                      <span className="text-emerald-400 text-lg flex items-center gap-1.5">
-                        <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                      <span className="text-neutral-400 text-lg flex items-center gap-1.5">
+                        <span className="h-2 w-2 rounded-full bg-neutral-400 animate-pulse" />
                         {stat.value}
                       </span>
                     ) : (
                       stat.value
                     )}
                   </div>
-                  <p className="mt-1 text-[11px] text-slate-400">{stat.change}</p>
+                  <p className="mt-1 text-[11px] text-neutral-400">{stat.change}</p>
                 </CardContent>
               </Card>
             );
@@ -104,15 +104,15 @@ export function DashboardPage() {
             <CardHeader className="flex flex-row items-center justify-between pb-2">
               <div>
                 <CardTitle className="flex items-center gap-2">
-                  <Activity className="h-4 w-4 text-indigo-400" />
+                  <Activity className="h-4 w-4 text-neutral-400" />
                   <span>Historical Performance Trends</span>
                 </CardTitle>
                 <CardDescription>
                   Throughput (req/s) and latency (Avg &amp; p95) trajectory across recent benchmark runs
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-2 font-mono text-xs text-slate-400">
-                <span className="px-2 py-0.5 rounded bg-slate-800 border border-slate-700/80">
+              <div className="flex items-center gap-2 font-mono text-xs text-neutral-400">
+                <span className="px-2 py-0.5 rounded bg-neutral-800 border border-neutral-700/80">
                   {trendsData.length} runs analyzed
                 </span>
               </div>
@@ -133,13 +133,13 @@ export function DashboardPage() {
                   <CardTitle>Recent Load Tests</CardTitle>
                   <CardDescription>Execution runs and recent benchmark summaries</CardDescription>
                 </div>
-                <Link to="/tests" className="text-xs text-indigo-400 hover:text-indigo-300 font-medium">
+                <Link to="/tests" className="text-xs text-neutral-400 hover:text-neutral-300 font-medium">
                   View All
                 </Link>
               </CardHeader>
               <CardContent className="p-4">
                 {recentRuns.length > 0 ? (
-                  <div className="divide-y divide-slate-800/80">
+                  <div className="divide-y divide-neutral-800/80">
                     {recentRuns.map((run) => (
                       <div
                         key={run._id || run.id}
@@ -150,10 +150,10 @@ export function DashboardPage() {
                             <Badge status={run.status} dot />
                             <span className="font-semibold text-white truncate">{run.name}</span>
                           </div>
-                          <div className="flex items-center gap-2 font-mono text-[11px] text-slate-400">
-                            <span className="text-indigo-300 font-bold">{run.configuration?.method || 'GET'}</span>
+                          <div className="flex items-center gap-2 font-mono text-[11px] text-neutral-400">
+                            <span className="text-neutral-300 font-bold">{run.configuration?.method || 'GET'}</span>
                             <span className="truncate">{run.configuration?.endpoint || '/'}</span>
-                            <span className="text-slate-600">•</span>
+                            <span className="text-neutral-600">•</span>
                             <span>{run.configuration?.vus || 1} VUs</span>
                           </div>
                         </div>
@@ -162,14 +162,14 @@ export function DashboardPage() {
                           {run.metrics && typeof run.metrics.avgLatency === 'number' && (
                             <div className="text-right font-mono hidden sm:block">
                               <span className="text-white font-bold">{run.metrics.avgLatency}ms</span>
-                              <span className="text-slate-500 block text-[10px]">{run.metrics.requestsPerSecond} req/s</span>
+                              <span className="text-neutral-500 block text-[10px]">{run.metrics.requestsPerSecond} req/s</span>
                             </div>
                           )}
                           <Button
                             variant="secondary"
                             size="sm"
                             to={`/results/${run._id || run.id}`}
-                            leftIcon={<BarChart2 className="h-3 w-3 text-indigo-400" />}
+                            leftIcon={<BarChart2 className="h-3 w-3 text-neutral-400" />}
                             className="text-xs py-1"
                           >
                             Results
@@ -181,11 +181,11 @@ export function DashboardPage() {
                 ) : (
                   <div className="p-8 text-center">
                     <div className="max-w-md mx-auto space-y-3">
-                      <div className="h-12 w-12 rounded-xl bg-slate-800/50 border border-slate-700/60 flex items-center justify-center mx-auto text-slate-400">
+                      <div className="h-12 w-12 rounded-xl bg-neutral-800/50 border border-neutral-700/60 flex items-center justify-center mx-auto text-neutral-400">
                         <Play className="h-6 w-6" />
                       </div>
                       <h4 className="text-sm font-semibold text-white">No load tests executed yet</h4>
-                      <p className="text-xs text-slate-400 leading-relaxed">
+                      <p className="text-xs text-neutral-400 leading-relaxed">
                         Configure an authorized target or launch a benchmark against the built-in Demo API
                         to inspect latency distributions and throughput charts.
                       </p>
@@ -212,32 +212,32 @@ export function DashboardPage() {
                 <CardDescription>Follow these steps to conduct your first load test</CardDescription>
               </CardHeader>
               <CardContent className="p-4 space-y-3">
-                <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="p-3 rounded-lg border border-neutral-800 bg-neutral-900/40">
                   <div className="flex items-center gap-2 font-medium text-xs text-white">
-                    <span className="h-5 w-5 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-[10px] font-bold">1</span>
+                    <span className="h-5 w-5 rounded-full bg-neutral-600/20 text-neutral-400 flex items-center justify-center text-[10px] font-bold">1</span>
                     <span>Register Target API</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1 pl-7">
+                  <p className="text-[11px] text-neutral-400 mt-1 pl-7">
                     Add base endpoint with pre-flight SSRF check.
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="p-3 rounded-lg border border-neutral-800 bg-neutral-900/40">
                   <div className="flex items-center gap-2 font-medium text-xs text-white">
-                    <span className="h-5 w-5 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-[10px] font-bold">2</span>
+                    <span className="h-5 w-5 rounded-full bg-neutral-600/20 text-neutral-400 flex items-center justify-center text-[10px] font-bold">2</span>
                     <span>Define Workload</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1 pl-7">
+                  <p className="text-[11px] text-neutral-400 mt-1 pl-7">
                     Select virtual users, duration, and thresholds.
                   </p>
                 </div>
 
-                <div className="p-3 rounded-lg border border-slate-800 bg-slate-900/40">
+                <div className="p-3 rounded-lg border border-neutral-800 bg-neutral-900/40">
                   <div className="flex items-center gap-2 font-medium text-xs text-white">
-                    <span className="h-5 w-5 rounded-full bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-[10px] font-bold">3</span>
+                    <span className="h-5 w-5 rounded-full bg-neutral-600/20 text-neutral-400 flex items-center justify-center text-[10px] font-bold">3</span>
                     <span>Analyze k6 Metrics</span>
                   </div>
-                  <p className="text-[11px] text-slate-400 mt-1 pl-7">
+                  <p className="text-[11px] text-neutral-400 mt-1 pl-7">
                     Evaluate latency percentiles and error rates.
                   </p>
                 </div>

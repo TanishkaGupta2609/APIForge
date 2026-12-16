@@ -19,33 +19,33 @@ export function Input({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-xs font-medium text-slate-300 mb-1.5"
+          className="block text-xs font-medium text-neutral-300 mb-1.5"
         >
           {label}
-          {required && <span className="text-rose-400 ml-1">*</span>}
+          {required && <span className="text-neutral-400 ml-1">*</span>}
         </label>
       )}
       <div className="relative rounded-lg shadow-sm">
         {icon && (
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-neutral-400">
             {icon}
           </div>
         )}
         <input
           id={inputId}
           required={required}
-          className={`block w-full rounded-lg bg-slate-900 border text-slate-100 placeholder-slate-500 text-sm py-2 transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-slate-950 disabled:opacity-50 disabled:bg-slate-950 ${
+          className={`block w-full rounded-lg bg-neutral-900 border text-neutral-100 placeholder-neutral-500 text-sm py-2 transition duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 focus:ring-offset-neutral-950 disabled:opacity-50 disabled:bg-neutral-950 ${
             icon ? 'pl-9 pr-3' : 'px-3'
           } ${
             error
-              ? 'border-rose-500 focus:border-rose-500 focus:ring-rose-500/40 text-rose-100'
-              : 'border-slate-800 focus:border-indigo-500 focus:ring-indigo-500/30'
+              ? 'border-neutral-500 focus:border-neutral-500 focus:ring-neutral-500/40 text-neutral-100'
+              : 'border-neutral-800 focus:border-neutral-500 focus:ring-neutral-500/30'
           } ${className}`}
           {...props}
         />
       </div>
-      {error && <p className="mt-1.5 text-xs text-rose-400">{error}</p>}
-      {!error && helperText && <p className="mt-1.5 text-xs text-slate-400">{helperText}</p>}
+      {error && <p className="mt-1.5 text-xs text-neutral-400">{error}</p>}
+      {!error && helperText && <p className="mt-1.5 text-xs text-neutral-400">{helperText}</p>}
     </div>
   );
 }

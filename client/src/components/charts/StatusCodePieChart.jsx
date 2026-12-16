@@ -11,11 +11,11 @@ function CustomTooltip({ active, payload }) {
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
-      <div className="rounded-lg border border-slate-700 bg-slate-900/95 p-2.5 shadow-xl backdrop-blur-md">
-        <div className="text-xs font-semibold text-slate-200">{data.name}</div>
+      <div className="rounded-lg border border-neutral-700 bg-neutral-900/95 p-2.5 shadow-xl backdrop-blur-md">
+        <div className="text-xs font-semibold text-neutral-200">{data.name}</div>
         <div className="mt-1 text-sm font-mono font-bold text-white">
           {data.count?.toLocaleString()}{' '}
-          <span className="text-xs text-slate-400">({data.percentage}%)</span>
+          <span className="text-xs text-neutral-400">({data.percentage}%)</span>
         </div>
       </div>
     );
@@ -24,9 +24,10 @@ function CustomTooltip({ active, payload }) {
 }
 
 export function StatusCodePieChart({ data = [] }) {
+  const monochrome = ['#F5F5F5', '#D4D4D4', '#A3A3A3', '#737373', '#525252', '#404040'];
   if (!data || data.length === 0) {
     return (
-      <div className="flex h-56 items-center justify-center text-xs text-slate-500 font-mono">
+      <div className="flex h-56 items-center justify-center text-xs text-neutral-500 font-mono">
         No HTTP status code distribution available
       </div>
     );
@@ -46,7 +47,7 @@ export function StatusCodePieChart({ data = [] }) {
             dataKey="count"
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={entry.color || '#6366F1'} />
+              <Cell key={`cell-${index}`} fill={monochrome[index % monochrome.length]} />
             ))}
           </Pie>
           <Tooltip content={<CustomTooltip />} />
@@ -54,7 +55,7 @@ export function StatusCodePieChart({ data = [] }) {
             verticalAlign="bottom"
             height={36}
             formatter={(value) => (
-              <span className="text-xs font-medium text-slate-300">{value}</span>
+              <span className="text-xs font-medium text-neutral-300">{value}</span>
             )}
           />
         </PieChart>

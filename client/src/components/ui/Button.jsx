@@ -18,21 +18,21 @@ export function Button({
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-slate-950 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer';
+    'inline-flex items-center justify-center font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-neutral-950 disabled:opacity-50 disabled:cursor-not-allowed select-none cursor-pointer';
 
   const variantStyles = {
     primary:
-      'bg-indigo-600 text-white hover:bg-indigo-500 active:bg-indigo-700 focus:ring-indigo-500 shadow-sm shadow-indigo-950',
+      'bg-green-600 text-white hover:bg-green-500 active:bg-green-700 focus:ring-green-500 shadow-sm shadow-neutral-950',
     secondary:
-      'bg-slate-800 text-slate-100 hover:bg-slate-700 active:bg-slate-850 focus:ring-slate-500 border border-slate-700',
+      'bg-neutral-800 text-neutral-100 hover:bg-neutral-700 active:bg-neutral-850 focus:ring-neutral-500 border border-neutral-700',
     outline:
-      'bg-transparent text-slate-200 border border-slate-700 hover:bg-slate-800/60 focus:ring-slate-500',
+      'bg-transparent text-neutral-200 border border-neutral-700 hover:bg-neutral-800/60 focus:ring-neutral-500',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-500 active:bg-rose-700 focus:ring-rose-500 shadow-sm shadow-rose-950',
+      'bg-green-600 text-white hover:bg-green-500 active:bg-green-700 focus:ring-green-500 shadow-sm shadow-neutral-950',
     ghost:
-      'bg-transparent text-slate-400 hover:text-slate-100 hover:bg-slate-800/40 focus:ring-slate-500',
+      'bg-transparent text-neutral-400 hover:text-neutral-100 hover:bg-neutral-800/40 focus:ring-neutral-500',
     success:
-      'bg-emerald-600 text-white hover:bg-emerald-500 active:bg-emerald-700 focus:ring-emerald-500 shadow-sm shadow-emerald-950',
+      'bg-green-600 text-white hover:bg-green-500 active:bg-green-700 focus:ring-green-500 shadow-sm shadow-neutral-950',
   };
 
   const sizeStyles = {

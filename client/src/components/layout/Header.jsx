@@ -17,20 +17,20 @@ export function Header({
   };
 
   return (
-    <header className="border-b border-slate-800 bg-slate-900/40 backdrop-blur-sm px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <header className="border-b border-neutral-800 bg-neutral-900/40 backdrop-blur-sm px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
       <div>
         <h1 className="text-xl font-bold tracking-tight text-white">{title}</h1>
-        <p className="text-xs text-slate-400 mt-0.5">{subtitle}</p>
+        <p className="text-xs text-neutral-400 mt-0.5">{subtitle}</p>
       </div>
 
       <div className="flex items-center gap-3">
         {/* Backend Server Status */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 border border-slate-800 text-slate-300">
-          <Server className="h-3 w-3 text-indigo-400" />
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-neutral-900 border border-neutral-800 text-neutral-300">
+          <Server className="h-3 w-3 text-neutral-400" />
           <span>API:</span>
           <span
             className={`font-semibold capitalize ${
-              serverStatus === 'online' ? 'text-emerald-400' : 'text-rose-400'
+              serverStatus === 'online' ? 'text-neutral-400' : 'text-neutral-400'
             }`}
           >
             {serverStatus}
@@ -38,12 +38,12 @@ export function Header({
         </div>
 
         {/* Database Status */}
-        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-900 border border-slate-800 text-slate-300">
-          <Database className="h-3 w-3 text-indigo-400" />
+        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-medium bg-neutral-900 border border-neutral-800 text-neutral-300">
+          <Database className="h-3 w-3 text-neutral-400" />
           <span>DB:</span>
           <span
             className={`font-semibold capitalize ${
-              databaseStatus === 'connected' ? 'text-emerald-400' : 'text-amber-400'
+              databaseStatus === 'connected' ? 'text-neutral-400' : 'text-neutral-400'
             }`}
           >
             {databaseStatus}
@@ -52,15 +52,15 @@ export function Header({
 
         {/* User Account / Session Controls */}
         {isAuthenticated && user ? (
-          <div className="flex items-center gap-2 pl-2 border-l border-slate-800">
-            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-800/80 border border-slate-700/60 text-xs text-slate-200">
-              <User className="h-3.5 w-3.5 text-indigo-400" />
+          <div className="flex items-center gap-2 pl-2 border-l border-neutral-800">
+            <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-neutral-800/80 border border-neutral-700/60 text-xs text-neutral-200">
+              <User className="h-3.5 w-3.5 text-neutral-400" />
               <span className="font-medium max-w-[120px] truncate">{user.name}</span>
             </div>
             <button
               type="button"
               onClick={handleLogout}
-              className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-md transition"
+              className="p-1.5 text-neutral-400 hover:text-neutral-400 hover:bg-neutral-800 rounded-md transition"
               title="Sign out"
               aria-label="Sign out"
             >
@@ -70,7 +70,7 @@ export function Header({
         ) : (
           <Link
             to="/login"
-            className="text-xs font-medium text-slate-300 hover:text-white px-2.5 py-1 rounded-md bg-slate-800 border border-slate-700 transition"
+            className="text-xs font-medium text-neutral-300 hover:text-white px-2.5 py-1 rounded-md bg-neutral-800 border border-neutral-700 transition"
           >
             Sign In
           </Link>
@@ -79,7 +79,7 @@ export function Header({
         {/* Quick Launch CTA */}
         <Link
           to="/tests"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg transition shadow-sm shadow-indigo-950"
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-white bg-green-600 hover:bg-green-500 px-3 py-1.5 rounded-lg transition shadow-sm shadow-neutral-950"
         >
           <Plus className="h-3.5 w-3.5" />
           <span>New Test</span>

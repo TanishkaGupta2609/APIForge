@@ -332,9 +332,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
         )}
 
         {/* Quick action: Fill Demo Config */}
-        <div className="flex items-center justify-between p-3 rounded-lg bg-indigo-950/30 border border-indigo-800/40 text-xs">
-          <div className="flex items-center gap-2 text-indigo-300">
-            <Sparkles className="h-4 w-4 text-indigo-400 shrink-0" />
+        <div className="flex items-center justify-between p-3 rounded-lg bg-neutral-950/30 border border-neutral-800/40 text-xs">
+          <div className="flex items-center gap-2 text-neutral-300">
+            <Sparkles className="h-4 w-4 text-neutral-400 shrink-0" />
             <span>Need a quick test? Pre-fill verified parameters for built-in Demo API:</span>
           </div>
           <Button
@@ -351,20 +351,20 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
         {/* Test Name & Target Selection */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Target API <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
+              Target API <span className="text-neutral-400">*</span>
             </label>
             {isLoadingTargets ? (
-              <div className="h-10 rounded-lg bg-slate-800/60 animate-pulse border border-slate-700" />
+              <div className="h-10 rounded-lg bg-neutral-800/60 animate-pulse border border-neutral-700" />
             ) : targets.length === 0 ? (
-              <div className="text-xs text-amber-400 p-2.5 rounded-lg bg-amber-950/30 border border-amber-800/40">
+              <div className="text-xs text-neutral-400 p-2.5 rounded-lg bg-neutral-950/30 border border-neutral-800/40">
                 No targets found. Please create an API Target first.
               </div>
             ) : (
               <select
                 value={targetId}
                 onChange={(e) => setTargetId(e.target.value)}
-                className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-500"
                 required
               >
                 {targets.map((t) => (
@@ -377,8 +377,8 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Test Name <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
+              Test Name <span className="text-neutral-400">*</span>
             </label>
             <Input
               placeholder="e.g. Checkout Peak Spike"
@@ -392,13 +392,13 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
         {/* HTTP Method & Endpoint */}
         <div className="grid grid-cols-3 gap-3">
           <div className="col-span-1">
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
+            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
               Method
             </label>
             <select
               value={method}
               onChange={(e) => setMethod(e.target.value)}
-              className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm font-semibold text-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm font-semibold text-neutral-100 focus:outline-none focus:ring-2 focus:ring-neutral-500"
             >
               <option value="GET">GET</option>
               <option value="POST">POST</option>
@@ -411,8 +411,8 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           </div>
 
           <div className="col-span-2">
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5">
-              Endpoint Path <span className="text-rose-400">*</span>
+            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5">
+              Endpoint Path <span className="text-neutral-400">*</span>
             </label>
             <Input
               placeholder="/api/v1/resource"
@@ -425,14 +425,14 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
 
         <section className="space-y-2">
           <div className="flex items-center justify-between">
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Query Parameters</label>
-            <button type="button" onClick={() => setQueryParams([...queryParams, { key: '', value: '' }])} className="text-xs text-indigo-400">+ Add parameter</button>
+            <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">Query Parameters</label>
+            <button type="button" onClick={() => setQueryParams([...queryParams, { key: '', value: '' }])} className="text-xs text-neutral-400">+ Add parameter</button>
           </div>
           {queryParams.map((param, index) => (
             <div key={index} className="flex gap-2">
-              <input aria-label={`Query parameter name ${index + 1}`} placeholder="Name" value={param.key} onChange={(e) => updateQueryParam(index, 'key', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
-              <input aria-label={`Query parameter value ${index + 1}`} placeholder="Value" value={param.value} onChange={(e) => updateQueryParam(index, 'value', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
-              {queryParams.length > 1 && <button type="button" aria-label="Remove query parameter" onClick={() => setQueryParams(queryParams.filter((_, i) => i !== index))} className="text-slate-400 hover:text-rose-400">×</button>}
+              <input aria-label={`Query parameter name ${index + 1}`} placeholder="Name" value={param.key} onChange={(e) => updateQueryParam(index, 'key', e.target.value)} className="flex-1 rounded-md bg-neutral-800 border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100" />
+              <input aria-label={`Query parameter value ${index + 1}`} placeholder="Value" value={param.value} onChange={(e) => updateQueryParam(index, 'value', e.target.value)} className="flex-1 rounded-md bg-neutral-800 border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100" />
+              {queryParams.length > 1 && <button type="button" aria-label="Remove query parameter" onClick={() => setQueryParams(queryParams.filter((_, i) => i !== index))} className="text-neutral-400 hover:text-neutral-400">×</button>}
             </div>
           ))}
         </section>
@@ -440,13 +440,13 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
         {/* Request Headers */}
         <div>
           <div className="flex items-center justify-between mb-1.5">
-            <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">
+            <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">
               Headers
             </label>
             <button
               type="button"
               onClick={handleAddHeader}
-              className="text-xs text-indigo-400 hover:text-indigo-300 flex items-center gap-1 font-medium"
+              className="text-xs text-neutral-400 hover:text-neutral-300 flex items-center gap-1 font-medium"
             >
               <Plus className="h-3 w-3" /> Add Header
             </button>
@@ -459,7 +459,7 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                   placeholder="Key (e.g. Authorization)"
                   value={hdr.key}
                   onChange={(e) => handleHeaderChange(idx, 'key', e.target.value)}
-                  className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="flex-1 rounded-md bg-neutral-800 border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
                 />
                 <input
                   type={/(auth|cookie|api[-_]key|secret|token|password)/i.test(hdr.key) ? 'password' : 'text'}
@@ -467,12 +467,12 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                   placeholder="Value (e.g. Bearer token)"
                   value={hdr.value}
                   onChange={(e) => handleHeaderChange(idx, 'value', e.target.value)}
-                  className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                  className="flex-1 rounded-md bg-neutral-800 border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
                 />
                 <button
                   type="button"
                   onClick={() => handleRemoveHeader(idx)}
-                  className="p-1.5 text-slate-400 hover:text-rose-400 transition"
+                  className="p-1.5 text-neutral-400 hover:text-neutral-400 transition"
                   aria-label="Remove header"
                 >
                   <Trash2 className="h-3.5 w-3.5" />
@@ -482,10 +482,10 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           </div>
         </div>
 
-        <section className="space-y-3 rounded-lg border border-slate-800 bg-slate-950/50 p-3">
+        <section className="space-y-3 rounded-lg border border-neutral-800 bg-neutral-950/50 p-3">
           <div>
-            <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-1.5" htmlFor="auth-type">Authentication</label>
-            <select id="auth-type" value={authType} onChange={(e) => setAuthType(e.target.value)} className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+            <label className="block text-xs font-semibold text-neutral-300 uppercase tracking-wider mb-1.5" htmlFor="auth-type">Authentication</label>
+            <select id="auth-type" value={authType} onChange={(e) => setAuthType(e.target.value)} className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-neutral-100">
               <option value="none">No Authentication</option>
               <option value="bearer">Bearer Token</option>
               <option value="api_key">API Key</option>
@@ -501,8 +501,8 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
               <Input label="Key name" value={apiKeyName} onChange={(e) => setApiKeyName(e.target.value)} />
               <Input label="Key value" type="password" autoComplete="new-password" value={apiKeyValue} onChange={(e) => setApiKeyValue(e.target.value)} />
               <div>
-                <label className="block text-xs font-medium text-slate-300 mb-1.5" htmlFor="api-key-location">Location</label>
-                <select id="api-key-location" value={apiKeyLocation} onChange={(e) => setApiKeyLocation(e.target.value)} className="w-full rounded-lg bg-slate-800 border border-slate-700 px-3 py-2 text-sm text-slate-100">
+                <label className="block text-xs font-medium text-neutral-300 mb-1.5" htmlFor="api-key-location">Location</label>
+                <select id="api-key-location" value={apiKeyLocation} onChange={(e) => setApiKeyLocation(e.target.value)} className="w-full rounded-lg bg-neutral-800 border border-neutral-700 px-3 py-2 text-sm text-neutral-100">
                   <option value="header">Header</option><option value="query">Query parameter</option>
                 </select>
               </div>
@@ -522,15 +522,15 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
               <Input label="Header value" type="password" autoComplete="new-password" value={customAuthValue} onChange={(e) => setCustomAuthValue(e.target.value)} />
             </div>
           )}
-          <p className="text-[10px] text-slate-500">Auth values stay in this form, are encrypted before load-test storage, and are masked in history. OAuth 2.0 is not available yet.</p>
+          <p className="text-[10px] text-neutral-500">Auth values stay in this form, are encrypted before load-test storage, and are masked in history. OAuth 2.0 is not available yet.</p>
         </section>
 
         {/* Request Body (For POST, PUT, PATCH) */}
         {['POST', 'PUT', 'PATCH', 'DELETE'].includes(method) && (
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Request Body</label>
-              <select aria-label="Request body format" value={bodyFormat} onChange={(e) => setBodyFormat(e.target.value)} className="rounded bg-slate-800 border border-slate-700 px-2 py-1 text-xs text-slate-100">
+              <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">Request Body</label>
+              <select aria-label="Request body format" value={bodyFormat} onChange={(e) => setBodyFormat(e.target.value)} className="rounded bg-neutral-800 border border-neutral-700 px-2 py-1 text-xs text-neutral-100">
                 <option value="json">JSON</option><option value="raw">Raw text</option><option value="form">Form URL-encoded</option><option value="multipart">Multipart form data</option>
               </select>
             </div>
@@ -538,38 +538,38 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
               <div className="space-y-2">
                 {formBody.map((param, index) => (
                   <div key={index} className="flex gap-2">
-                    <input aria-label={`Form field name ${index + 1}`} placeholder="Name" value={param.key} onChange={(e) => updateFormBody(index, 'key', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
-                    <input aria-label={`Form field value ${index + 1}`} placeholder="Value" value={param.value} onChange={(e) => updateFormBody(index, 'value', e.target.value)} className="flex-1 rounded-md bg-slate-800 border border-slate-700 px-2.5 py-1.5 text-xs text-slate-100" />
-                    {formBody.length > 1 && <button type="button" aria-label="Remove form field" onClick={() => setFormBody(formBody.filter((_, i) => i !== index))} className="text-slate-400 hover:text-rose-400">×</button>}
+                    <input aria-label={`Form field name ${index + 1}`} placeholder="Name" value={param.key} onChange={(e) => updateFormBody(index, 'key', e.target.value)} className="flex-1 rounded-md bg-neutral-800 border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100" />
+                    <input aria-label={`Form field value ${index + 1}`} placeholder="Value" value={param.value} onChange={(e) => updateFormBody(index, 'value', e.target.value)} className="flex-1 rounded-md bg-neutral-800 border border-neutral-700 px-2.5 py-1.5 text-xs text-neutral-100" />
+                    {formBody.length > 1 && <button type="button" aria-label="Remove form field" onClick={() => setFormBody(formBody.filter((_, i) => i !== index))} className="text-neutral-400 hover:text-neutral-400">×</button>}
                   </div>
                 ))}
-                <button type="button" onClick={() => setFormBody([...formBody, { key: '', value: '' }])} className="text-xs text-indigo-400">+ Add form field</button>
-                {bodyFormat === 'multipart' && <p className="text-[10px] text-slate-500">Text fields only; file uploads are not supported. The multipart boundary is generated automatically.</p>}
+                <button type="button" onClick={() => setFormBody([...formBody, { key: '', value: '' }])} className="text-xs text-neutral-400">+ Add form field</button>
+                {bodyFormat === 'multipart' && <p className="text-[10px] text-neutral-500">Text fields only; file uploads are not supported. The multipart boundary is generated automatically.</p>}
               </div>
             ) : <textarea
               rows={3}
               value={body}
               onChange={(e) => setBody(e.target.value)}
               placeholder={bodyFormat === 'json' ? '{ "userId": "123", "action": "test" }' : 'Enter raw request text'}
-              className="w-full rounded-lg bg-slate-800 border border-slate-700 p-2.5 font-mono text-xs text-slate-100 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full rounded-lg bg-neutral-800 border border-neutral-700 p-2.5 font-mono text-xs text-neutral-100 placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-500"
             />}
           </div>
         )}
 
         <div className="max-w-xs">
-          <label className="block text-xs font-semibold text-slate-300 mb-1.5" htmlFor="request-timeout">Request timeout (seconds)</label>
+          <label className="block text-xs font-semibold text-neutral-300 mb-1.5" htmlFor="request-timeout">Request timeout (seconds)</label>
           <Input id="request-timeout" type="number" min="1" max="60" value={timeoutMs / 1000} onChange={(e) => setTimeoutMs(Number(e.target.value) * 1000)} />
-          <p className="text-[10px] text-slate-500 mt-1">Preview requests are capped at 30 seconds; load-test requests allow up to 60 seconds.</p>
+          <p className="text-[10px] text-neutral-500 mt-1">Preview requests are capped at 30 seconds; load-test requests allow up to 60 seconds.</p>
         </div>
 
         {/* Workload Sliders (VUs, Duration, Ramp-up) */}
-        <div className="p-4 rounded-xl bg-slate-950/60 border border-slate-800 space-y-4">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-300 uppercase tracking-wider">
+        <div className="p-4 rounded-xl bg-neutral-950/60 border border-neutral-800 space-y-4">
+          <div className="flex items-center justify-between text-xs font-semibold text-neutral-300 uppercase tracking-wider">
             <div className="flex items-center gap-2">
-              <Sliders className="h-4 w-4 text-indigo-400" />
+              <Sliders className="h-4 w-4 text-neutral-400" />
               <span>Workload Profile & Simulation Model</span>
             </div>
-            <span className="text-[10px] text-slate-500 font-mono">Max 50 VUs • 300s</span>
+            <span className="text-[10px] text-neutral-500 font-mono">Max 50 VUs • 300s</span>
           </div>
 
           {/* Profile Preset Selector */}
@@ -586,12 +586,12 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                 onClick={() => setWorkloadProfile(p.id)}
                 className={`p-2 rounded-lg border text-left transition-all ${
                   workloadProfile === p.id
-                    ? 'bg-indigo-950/70 border-indigo-500 text-white shadow-sm shadow-indigo-900/50'
-                    : 'bg-slate-900/50 border-slate-800 text-slate-400 hover:border-slate-700'
+                    ? 'bg-neutral-950/70 border-neutral-500 text-white shadow-sm shadow-neutral-900/50'
+                    : 'bg-neutral-900/50 border-neutral-800 text-neutral-400 hover:border-neutral-700'
                 }`}
               >
                 <div className="text-xs font-semibold">{p.label}</div>
-                <div className="text-[10px] text-slate-500">{p.desc}</div>
+                <div className="text-[10px] text-neutral-500">{p.desc}</div>
               </button>
             ))}
           </div>
@@ -599,9 +599,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {/* VUs Slider */}
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-neutral-300 mb-1">
                 <span>Virtual Users (VUs)</span>
-                <span className="font-mono font-bold text-indigo-400">{vus} VUs</span>
+                <span className="font-mono font-bold text-neutral-400">{vus} VUs</span>
               </div>
               <input
                 type="range"
@@ -609,9 +609,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                 max="50"
                 value={vus}
                 onChange={(e) => setVus(e.target.value)}
-                className="w-full accent-indigo-500 cursor-pointer"
+                className="w-full accent-neutral-500 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+              <div className="flex justify-between text-[10px] text-neutral-500 mt-0.5">
                 <span>1 VU</span>
                 <span>Max 50 VUs</span>
               </div>
@@ -619,9 +619,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
 
             {/* Total Duration Slider */}
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-neutral-300 mb-1">
                 <span>Total Duration</span>
-                <span className="font-mono font-bold text-indigo-400">{duration}s</span>
+                <span className="font-mono font-bold text-neutral-400">{duration}s</span>
               </div>
               <input
                 type="range"
@@ -636,9 +636,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                     setRampUpDuration(Math.max(0, val - 5));
                   }
                 }}
-                className="w-full accent-indigo-500 cursor-pointer"
+                className="w-full accent-neutral-500 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+              <div className="flex justify-between text-[10px] text-neutral-500 mt-0.5">
                 <span>5s</span>
                 <span>Max 300s</span>
               </div>
@@ -646,9 +646,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
 
             {/* Ramp-Up Slider */}
             <div>
-              <div className="flex justify-between text-xs text-slate-300 mb-1">
+              <div className="flex justify-between text-xs text-neutral-300 mb-1">
                 <span>Ramp-up Time</span>
-                <span className="font-mono font-bold text-indigo-400">{rampUpDuration}s</span>
+                <span className="font-mono font-bold text-neutral-400">{rampUpDuration}s</span>
               </div>
               <input
                 type="range"
@@ -656,9 +656,9 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                 max={Math.max(0, duration - 1)}
                 value={rampUpDuration}
                 onChange={(e) => setRampUpDuration(e.target.value)}
-                className="w-full accent-indigo-500 cursor-pointer"
+                className="w-full accent-neutral-500 cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-slate-500 mt-0.5">
+              <div className="flex justify-between text-[10px] text-neutral-500 mt-0.5">
                 <span>0s (Instant)</span>
                 <span>&lt; {duration}s</span>
               </div>
@@ -667,20 +667,20 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
         </div>
 
         {/* Optional Thresholds Accordion */}
-        <div className="border border-slate-800 rounded-lg p-3 bg-slate-900/40">
+        <div className="border border-neutral-800 rounded-lg p-3 bg-neutral-900/40">
           <button
             type="button"
             onClick={() => setShowThresholds(!showThresholds)}
-            className="flex items-center justify-between w-full text-xs font-semibold text-slate-300 uppercase tracking-wider text-left"
+            className="flex items-center justify-between w-full text-xs font-semibold text-neutral-300 uppercase tracking-wider text-left"
           >
             <span>Pass / Fail Thresholds (Optional)</span>
-            <span className="text-indigo-400">{showThresholds ? '▲ Hide' : '▼ Configure'}</span>
+            <span className="text-neutral-400">{showThresholds ? '▲ Hide' : '▼ Configure'}</span>
           </button>
 
           {showThresholds && (
-            <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-slate-800/80">
+            <div className="grid grid-cols-2 gap-3 mt-3 pt-3 border-t border-neutral-800/80">
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">
+                <label className="block text-[11px] text-neutral-400 mb-1">
                   p95 Latency Cap (ms)
                 </label>
                 <Input
@@ -691,7 +691,7 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
                 />
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">
+                <label className="block text-[11px] text-neutral-400 mb-1">
                   Max Failure Rate (0.0 to 1.0)
                 </label>
                 <Input
@@ -706,17 +706,17 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
           )}
         </div>
 
-        <section className="border border-slate-800 rounded-lg p-3 bg-slate-900/40 space-y-2">
+        <section className="border border-neutral-800 rounded-lg p-3 bg-neutral-900/40 space-y-2">
           <div className="flex items-center justify-between">
             <div>
-              <h3 className="text-xs font-semibold text-slate-300 uppercase tracking-wider">Response checks</h3>
-              <p className="text-[10px] text-slate-500 mt-1">Checks run against every k6 response; request and HTTP failures remain separate metrics.</p>
+              <h3 className="text-xs font-semibold text-neutral-300 uppercase tracking-wider">Response checks</h3>
+              <p className="text-[10px] text-neutral-500 mt-1">Checks run against every k6 response; request and HTTP failures remain separate metrics.</p>
             </div>
-            <button type="button" onClick={() => setResponseChecks([...responseChecks, { type: 'status', expectedStatus: 200 }])} className="text-xs text-indigo-400">+ Add check</button>
+            <button type="button" onClick={() => setResponseChecks([...responseChecks, { type: 'status', expectedStatus: 200 }])} className="text-xs text-neutral-400">+ Add check</button>
           </div>
           {responseChecks.map((criterion, index) => (
             <div key={index} className="grid grid-cols-1 md:grid-cols-[1fr_1.5fr_auto] gap-2 items-center">
-              <select aria-label={`Response check type ${index + 1}`} value={criterion.type} onChange={(e) => changeResponseCheckType(index, e.target.value)} className="rounded bg-slate-800 border border-slate-700 px-2 py-1.5 text-xs text-slate-100">
+              <select aria-label={`Response check type ${index + 1}`} value={criterion.type} onChange={(e) => changeResponseCheckType(index, e.target.value)} className="rounded bg-neutral-800 border border-neutral-700 px-2 py-1.5 text-xs text-neutral-100">
                 <option value="status">Expected status</option><option value="duration">Max response time</option><option value="body_contains">Body contains</option><option value="json_field_equals">JSON field equals</option><option value="header_contains">Header contains</option>
               </select>
               {criterion.type === 'status' && <Input aria-label={`Expected status ${index + 1}`} type="number" min="100" max="599" value={criterion.expectedStatus} onChange={(e) => updateResponseCheck(index, 'expectedStatus', Number(e.target.value))} />}
@@ -724,41 +724,41 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
               {criterion.type === 'body_contains' && <Input aria-label={`Expected body text ${index + 1}`} value={criterion.value} onChange={(e) => updateResponseCheck(index, 'value', e.target.value)} />}
               {criterion.type === 'json_field_equals' && <div className="grid grid-cols-2 gap-2"><Input aria-label={`JSON field path ${index + 1}`} placeholder="field.path" value={criterion.path} onChange={(e) => updateResponseCheck(index, 'path', e.target.value)} /><Input aria-label={`Expected JSON value ${index + 1}`} value={criterion.expectedValue} onChange={(e) => updateResponseCheck(index, 'expectedValue', e.target.value)} /></div>}
               {criterion.type === 'header_contains' && <div className="grid grid-cols-2 gap-2"><Input aria-label={`Response header name ${index + 1}`} placeholder="Header name" value={criterion.headerName} onChange={(e) => updateResponseCheck(index, 'headerName', e.target.value)} /><Input aria-label={`Expected header value ${index + 1}`} value={criterion.value} onChange={(e) => updateResponseCheck(index, 'value', e.target.value)} /></div>}
-              <button type="button" aria-label={`Remove response check ${index + 1}`} onClick={() => setResponseChecks(responseChecks.filter((_, i) => i !== index))} className="text-xs text-slate-400 hover:text-rose-400">Remove</button>
+              <button type="button" aria-label={`Remove response check ${index + 1}`} onClick={() => setResponseChecks(responseChecks.filter((_, i) => i !== index))} className="text-xs text-neutral-400 hover:text-neutral-400">Remove</button>
             </div>
           ))}
         </section>
 
         {/* Workload Summary Banner */}
-        <div className="p-3 rounded-lg bg-slate-800/60 border border-slate-700/60 flex items-center justify-between text-xs">
+        <div className="p-3 rounded-lg bg-neutral-800/60 border border-neutral-700/60 flex items-center justify-between text-xs">
           <div>
-            <span className="text-slate-400">Target Full URL:</span>{' '}
-            <code className="text-slate-200 font-mono">
+            <span className="text-neutral-400">Target Full URL:</span>{' '}
+            <code className="text-neutral-200 font-mono">
               {selectedTarget ? `${selectedTarget.baseUrl}${makeDisplayEndpoint()}` : makeDisplayEndpoint()}
             </code>
           </div>
           <div className="text-right">
-            <span className="text-slate-400">Est. Traffic:</span>{' '}
-            <span className="text-indigo-300 font-bold font-mono">~{estimatedRequests} requests</span>
+            <span className="text-neutral-400">Est. Traffic:</span>{' '}
+            <span className="text-neutral-300 font-bold font-mono">~{estimatedRequests} requests</span>
           </div>
         </div>
 
         {preview && (
-          <section className="rounded-lg border border-slate-700 bg-slate-950/70 p-3 space-y-2" aria-label="Response preview">
+          <section className="rounded-lg border border-neutral-700 bg-neutral-950/70 p-3 space-y-2" aria-label="Response preview">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <strong className="text-white">Response · HTTP {preview.status} {preview.statusText}</strong>
-              <span className="text-slate-400">{preview.durationMs} ms · {preview.sizeBytes} bytes</span>
+              <span className="text-neutral-400">{preview.durationMs} ms · {preview.sizeBytes} bytes</span>
             </div>
-            {preview.redirected && <p className="text-amber-300 text-xs">Redirect received; it was not followed. Review the Location header before retrying.</p>}
-            <div className="max-h-20 overflow-auto text-[10px] text-slate-400">
-              {Object.entries(preview.headers || {}).map(([key, value]) => <div key={key}><span className="text-indigo-300">{key}:</span> {value}</div>)}
+            {preview.redirected && <p className="text-neutral-300 text-xs">Redirect received; it was not followed. Review the Location header before retrying.</p>}
+            <div className="max-h-20 overflow-auto text-[10px] text-neutral-400">
+              {Object.entries(preview.headers || {}).map(([key, value]) => <div key={key}><span className="text-neutral-300">{key}:</span> {value}</div>)}
             </div>
-            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-slate-900 p-2 text-xs text-slate-200">{preview.body || '(empty response body)'}</pre>
+            <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-all rounded bg-neutral-900 p-2 text-xs text-neutral-200">{preview.body || '(empty response body)'}</pre>
           </section>
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-800 sticky bottom-0 bg-slate-900/95 backdrop-blur-sm -mx-5 px-5 -mb-5 pb-5 z-10 rounded-b-xl">
+        <div className="flex items-center justify-end gap-3 pt-3 border-t border-neutral-800 sticky bottom-0 bg-neutral-900/95 backdrop-blur-sm -mx-5 px-5 -mb-5 pb-5 z-10 rounded-b-xl">
           <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
             Cancel
           </Button>

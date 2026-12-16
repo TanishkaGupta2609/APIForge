@@ -42,17 +42,17 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center items-center p-4">
+    <div className="min-h-screen bg-neutral-950 flex flex-col justify-center items-center p-4">
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
           <Link to="/" className="inline-flex items-center gap-2 mb-4 group">
-            <div className="h-10 w-10 rounded-xl bg-indigo-600 flex items-center justify-center font-bold text-white shadow-lg shadow-indigo-600/30 group-hover:bg-indigo-500 transition">
+            <div className="h-10 w-10 rounded-xl bg-green-600 flex items-center justify-center font-bold text-white shadow-lg shadow-green-950/40 group-hover:bg-green-500 transition">
               <Activity className="h-5 w-5" />
             </div>
             <span className="text-xl font-bold tracking-tight text-white">APIForge</span>
           </Link>
           <h2 className="text-2xl font-bold text-white tracking-tight">Create developer account</h2>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-neutral-400 mt-1">
             Get started with isolated API load testing and analytics
           </p>
         </div>
@@ -111,9 +111,10 @@ export function RegisterPage() {
           </CardContent>
         </Card>
 
-        <p className="text-center text-xs text-slate-400">
+
+        <p className="text-center text-xs text-neutral-400">
           Already have an account?{' '}
-          <Link to="/login" className="text-indigo-400 hover:text-indigo-300 font-medium">
+          <Link to="/login" className="text-green-400 hover:text-green-300 font-medium">
             Sign in
           </Link>
         </p>

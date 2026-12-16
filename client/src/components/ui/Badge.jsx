@@ -25,19 +25,19 @@ export function Badge({
   const content = children || (status && statusMap[status]?.label) || status;
 
   const variantStyles = {
-    success: 'bg-emerald-950/70 text-emerald-300 border-emerald-800/80',
-    warning: 'bg-amber-950/70 text-amber-300 border-amber-800/80',
-    danger: 'bg-rose-950/70 text-rose-300 border-rose-800/80',
-    info: 'bg-indigo-950/70 text-indigo-300 border-indigo-800/80',
-    neutral: 'bg-slate-800/70 text-slate-300 border-slate-700/80',
+    success: 'bg-green-950/50 text-green-300 border-green-800/70',
+    warning: 'bg-neutral-950/70 text-neutral-300 border-neutral-800/80',
+    danger: 'bg-neutral-950/70 text-neutral-300 border-neutral-800/80',
+    info: 'bg-neutral-950/70 text-neutral-300 border-neutral-800/80',
+    neutral: 'bg-neutral-800/70 text-neutral-300 border-neutral-700/80',
   };
 
   const dotColor = {
-    success: 'bg-emerald-400',
-    warning: 'bg-amber-400',
-    danger: 'bg-rose-400',
-    info: 'bg-indigo-400',
-    neutral: 'bg-slate-400',
+    success: 'bg-green-400',
+    warning: 'bg-neutral-400',
+    danger: 'bg-neutral-400',
+    info: 'bg-neutral-400',
+    neutral: 'bg-neutral-400',
   };
 
   const sizeStyles = {

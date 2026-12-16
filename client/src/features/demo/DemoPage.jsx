@@ -136,9 +136,9 @@ export function DemoPage() {
     >
       <div className="space-y-6">
         {/* Status Header Banner */}
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-indigo-800/40 bg-indigo-950/20 text-xs">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 p-4 rounded-xl border border-neutral-800/40 bg-neutral-950/20 text-xs">
           <div className="flex items-start gap-3">
-            <div className="h-9 w-9 rounded-lg bg-indigo-600/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 shrink-0">
+            <div className="h-9 w-9 rounded-lg bg-neutral-600/20 border border-neutral-500/30 flex items-center justify-center text-neutral-400 shrink-0">
               <FlaskConical className="h-5 w-5" />
             </div>
             <div className="space-y-0.5">
@@ -147,20 +147,20 @@ export function DemoPage() {
                 <span
                   className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-medium ${
                     sandboxStatus === 'online'
-                      ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-800/80'
-                      : 'bg-amber-950/80 text-amber-400 border border-amber-800/80'
+                      ? 'bg-neutral-950/80 text-neutral-400 border border-neutral-800/80'
+                      : 'bg-neutral-950/80 text-neutral-400 border border-neutral-800/80'
                   }`}
                 >
                   <span
                     className={`h-1.5 w-1.5 rounded-full ${
-                      sandboxStatus === 'online' ? 'bg-emerald-400 animate-pulse' : 'bg-amber-400'
+                      sandboxStatus === 'online' ? 'bg-neutral-400 animate-pulse' : 'bg-neutral-400'
                     }`}
                   />
                   <span className="capitalize">{sandboxStatus}</span>
                   {sandboxLatency && <span>({sandboxLatency}ms)</span>}
                 </span>
               </div>
-              <p className="text-slate-400 leading-relaxed">
+              <p className="text-neutral-400 leading-relaxed">
                 Separated from the core management API (:5000) so load-test scripts won't affect dashboard availability.
               </p>
             </div>
@@ -178,7 +178,7 @@ export function DemoPage() {
             <Button
               size="sm"
               to="/targets"
-              leftIcon={<PlusCircle className="h-3.5 w-3.5 text-indigo-400" />}
+              leftIcon={<PlusCircle className="h-3.5 w-3.5 text-neutral-400" />}
             >
               Add to Targets
             </Button>
@@ -193,28 +193,28 @@ export function DemoPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-emerald-950 text-emerald-400 border border-emerald-800 font-bold">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-neutral-950 text-neutral-400 border border-neutral-800 font-bold">
                       GET
                     </span>
                     <span className="font-mono text-xs text-white">/api/demo/ping</span>
                   </div>
-                  <span className="text-[11px] font-medium text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">
+                  <span className="text-[11px] font-medium text-neutral-400 bg-neutral-950/60 px-2 py-0.5 rounded border border-neutral-800/60">
                     200 OK
                   </span>
                 </div>
                 <h4 className="text-sm font-semibold text-white">Baseline Benchmark</h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-neutral-400 mt-1">
                   Returns an instant 200 OK response with minimal processing overhead to establish server baseline RPS.
                 </p>
               </div>
 
               {pingResult && (
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-indigo-300 space-y-1">
-                  <div className="flex items-center justify-between text-slate-400 text-[10px] pb-1 border-b border-slate-800">
+                <div className="p-3 rounded-lg bg-neutral-950 border border-neutral-800 text-xs font-mono text-neutral-300 space-y-1">
+                  <div className="flex items-center justify-between text-neutral-400 text-[10px] pb-1 border-b border-neutral-800">
                     <span>STATUS: 200 OK</span>
-                    <span className="text-emerald-400">{pingResult.latencyMs}ms roundtrip</span>
+                    <span className="text-neutral-400">{pingResult.latencyMs}ms roundtrip</span>
                   </div>
-                  <pre className="text-[11px] overflow-x-auto text-slate-300">
+                  <pre className="text-[11px] overflow-x-auto text-neutral-300">
                     {JSON.stringify(pingResult, null, 2)}
                   </pre>
                 </div>
@@ -238,27 +238,27 @@ export function DemoPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-amber-950 text-amber-400 border border-amber-800 font-bold">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-neutral-950 text-neutral-400 border border-neutral-800 font-bold">
                       GET
                     </span>
                     <span className="font-mono text-xs text-white">/api/demo/delayed?ms={delayMs}</span>
                   </div>
-                  <span className="text-[11px] font-medium text-amber-400 bg-amber-950/60 px-2 py-0.5 rounded border border-amber-800/60 flex items-center gap-1">
+                  <span className="text-[11px] font-medium text-neutral-400 bg-neutral-950/60 px-2 py-0.5 rounded border border-neutral-800/60 flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     <span>{delayMs}ms</span>
                   </span>
                 </div>
                 <h4 className="text-sm font-semibold text-white">Simulated Server Latency</h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-neutral-400 mt-1">
                   Injects server-side sleep before responding to stress test client timeouts and concurrency queuing.
                 </p>
               </div>
 
               {/* Slider Input */}
-              <div className="space-y-1.5 p-3 rounded-lg bg-slate-950 border border-slate-800">
+              <div className="space-y-1.5 p-3 rounded-lg bg-neutral-950 border border-neutral-800">
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Target Delay:</span>
-                  <span className="font-mono text-indigo-400 font-bold">{delayMs} ms</span>
+                  <span className="text-neutral-400">Target Delay:</span>
+                  <span className="font-mono text-neutral-400 font-bold">{delayMs} ms</span>
                 </div>
                 <input
                   type="range"
@@ -267,9 +267,9 @@ export function DemoPage() {
                   step="50"
                   value={delayMs}
                   onChange={(e) => setDelayMs(Number(e.target.value))}
-                  className="w-full accent-indigo-600 bg-slate-800 h-1.5 rounded cursor-pointer"
+                  className="w-full accent-neutral-600 bg-neutral-800 h-1.5 rounded cursor-pointer"
                 />
-                <div className="flex justify-between text-[10px] text-slate-500">
+                <div className="flex justify-between text-[10px] text-neutral-500">
                   <span>50ms</span>
                   <span>500ms</span>
                   <span>1500ms</span>
@@ -277,12 +277,12 @@ export function DemoPage() {
               </div>
 
               {delayResult && (
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono space-y-1">
-                  <div className="flex items-center justify-between text-slate-400 text-[10px] pb-1 border-b border-slate-800">
+                <div className="p-3 rounded-lg bg-neutral-950 border border-neutral-800 text-xs font-mono space-y-1">
+                  <div className="flex items-center justify-between text-neutral-400 text-[10px] pb-1 border-b border-neutral-800">
                     <span>DELAYED RESPONSE</span>
-                    <span className="text-amber-400">{delayResult.latencyMs}ms elapsed</span>
+                    <span className="text-neutral-400">{delayResult.latencyMs}ms elapsed</span>
                   </div>
-                  <div className="text-[11px] text-slate-300">
+                  <div className="text-[11px] text-neutral-300">
                     Simulated: {delayResult.simulatedDelayMs}ms | Actual observed: {delayResult.actualDelayMs}ms
                   </div>
                 </div>
@@ -306,29 +306,29 @@ export function DemoPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-rose-950 text-rose-400 border border-rose-800 font-bold">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-neutral-950 text-neutral-400 border border-neutral-800 font-bold">
                       GET
                     </span>
                     <span className="font-mono text-xs text-white">/api/demo/error?status={errorStatus}</span>
                   </div>
-                  <span className="text-[11px] font-medium text-rose-400 bg-rose-950/60 px-2 py-0.5 rounded border border-rose-800/60">
+                  <span className="text-[11px] font-medium text-neutral-400 bg-neutral-950/60 px-2 py-0.5 rounded border border-neutral-800/60">
                     HTTP {errorStatus}
                   </span>
                 </div>
                 <h4 className="text-sm font-semibold text-white">Controlled Fault Injection</h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-neutral-400 mt-1">
                   Injects specific HTTP status codes to evaluate k6 threshold failure rates and alert triggers.
                 </p>
               </div>
 
               {/* Status Code Selector & Rate */}
-              <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+              <div className="grid grid-cols-2 gap-3 p-3 rounded-lg bg-neutral-950 border border-neutral-800 text-xs">
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">Status Code</label>
+                  <label className="block text-[11px] text-neutral-400 mb-1">Status Code</label>
                   <select
                     value={errorStatus}
                     onChange={(e) => setErrorStatus(Number(e.target.value))}
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-xs text-white"
+                    className="w-full px-2.5 py-1.5 bg-neutral-900 border border-neutral-800 rounded text-xs text-white"
                   >
                     <option value={500}>500 Internal Error</option>
                     <option value={502}>502 Bad Gateway</option>
@@ -338,7 +338,7 @@ export function DemoPage() {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-400 mb-1">
+                  <label className="block text-[11px] text-neutral-400 mb-1">
                     Rate: {Math.round(errorRate * 100)}%
                   </label>
                   <input
@@ -348,20 +348,20 @@ export function DemoPage() {
                     step="0.1"
                     value={errorRate}
                     onChange={(e) => setErrorRate(Number(e.target.value))}
-                    className="w-full accent-rose-500 bg-slate-800 h-1.5 rounded cursor-pointer mt-2"
+                    className="w-full accent-neutral-500 bg-neutral-800 h-1.5 rounded cursor-pointer mt-2"
                   />
                 </div>
               </div>
 
               {errorResult && (
-                <div className="p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono space-y-1">
-                  <div className="flex items-center justify-between text-slate-400 text-[10px] pb-1 border-b border-slate-800">
+                <div className="p-3 rounded-lg bg-neutral-950 border border-neutral-800 text-xs font-mono space-y-1">
+                  <div className="flex items-center justify-between text-neutral-400 text-[10px] pb-1 border-b border-neutral-800">
                     <span>OUTCOME</span>
-                    <span className={errorResult.statusCode >= 400 ? 'text-rose-400' : 'text-emerald-400'}>
+                    <span className={errorResult.statusCode >= 400 ? 'text-neutral-400' : 'text-neutral-400'}>
                       HTTP {errorResult.statusCode}
                     </span>
                   </div>
-                  <pre className="text-[11px] text-slate-300 overflow-x-auto">
+                  <pre className="text-[11px] text-neutral-300 overflow-x-auto">
                     {JSON.stringify(errorResult.error || errorResult.data, null, 2)}
                   </pre>
                 </div>
@@ -386,51 +386,51 @@ export function DemoPage() {
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-purple-950 text-purple-400 border border-purple-800 font-bold">
+                    <span className="font-mono text-xs px-2 py-0.5 rounded bg-neutral-950 text-neutral-400 border border-neutral-800 font-bold">
                       GET
                     </span>
                     <span className="font-mono text-xs text-white">/api/demo/rate-limited</span>
                   </div>
-                  <span className="text-[11px] font-medium text-purple-400 bg-purple-950/60 px-2 py-0.5 rounded border border-purple-800/60">
+                  <span className="text-[11px] font-medium text-neutral-400 bg-neutral-950/60 px-2 py-0.5 rounded border border-neutral-800/60">
                     Sliding 429
                   </span>
                 </div>
                 <h4 className="text-sm font-semibold text-white">Rate Limit Throttling</h4>
-                <p className="text-xs text-slate-400 mt-1">
+                <p className="text-xs text-neutral-400 mt-1">
                   Simulates a strict {rateLimit} req / {rateWindow}s sliding window. Automatically returns HTTP 429 once limit is exceeded.
                 </p>
               </div>
 
               {/* Rate Limit Parameters */}
-              <div className="flex items-center gap-3 p-3 rounded-lg bg-slate-950 border border-slate-800 text-xs">
+              <div className="flex items-center gap-3 p-3 rounded-lg bg-neutral-950 border border-neutral-800 text-xs">
                 <div className="flex-1">
-                  <label className="block text-[11px] text-slate-400 mb-1">Limit (Cap)</label>
+                  <label className="block text-[11px] text-neutral-400 mb-1">Limit (Cap)</label>
                   <input
                     type="number"
                     min="1"
                     max="50"
                     value={rateLimit}
                     onChange={(e) => setRateLimit(Number(e.target.value))}
-                    className="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-xs text-white"
+                    className="w-full px-2 py-1 bg-neutral-900 border border-neutral-800 rounded text-xs text-white"
                   />
                 </div>
                 <div className="flex-1">
-                  <label className="block text-[11px] text-slate-400 mb-1">Window (Sec)</label>
+                  <label className="block text-[11px] text-neutral-400 mb-1">Window (Sec)</label>
                   <input
                     type="number"
                     min="1"
                     max="60"
                     value={rateWindow}
                     onChange={(e) => setRateWindow(Number(e.target.value))}
-                    className="w-full px-2 py-1 bg-slate-900 border border-slate-800 rounded text-xs text-white"
+                    className="w-full px-2 py-1 bg-neutral-900 border border-neutral-800 rounded text-xs text-white"
                   />
                 </div>
               </div>
 
               {/* Burst Results Visualizer */}
               {burstResults.length > 0 && (
-                <div className="space-y-1.5 p-3 rounded-lg bg-slate-950 border border-slate-800">
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 border-b border-slate-800 pb-1">
+                <div className="space-y-1.5 p-3 rounded-lg bg-neutral-950 border border-neutral-800">
+                  <div className="flex items-center justify-between text-[11px] text-neutral-400 border-b border-neutral-800 pb-1">
                     <span>BURST TIMELINE (8 REQS)</span>
                     <span>
                       {burstResults.filter((r) => r.status === 200).length} OK /{' '}
@@ -443,8 +443,8 @@ export function DemoPage() {
                         key={r.reqIndex}
                         className={`p-1.5 rounded text-center text-[10px] font-mono border ${
                           r.status === 200
-                            ? 'bg-emerald-950/60 border-emerald-800/80 text-emerald-300'
-                            : 'bg-rose-950/60 border-rose-800/80 text-rose-300'
+                            ? 'bg-neutral-950/60 border-neutral-800/80 text-neutral-300'
+                            : 'bg-neutral-950/60 border-neutral-800/80 text-neutral-300'
                         }`}
                       >
                         #{r.reqIndex}: {r.status}
@@ -459,7 +459,7 @@ export function DemoPage() {
                 className="w-full"
                 onClick={handleRunBurst}
                 isLoading={isBursting}
-                leftIcon={<Zap className="h-3.5 w-3.5 text-purple-400" />}
+                leftIcon={<Zap className="h-3.5 w-3.5 text-neutral-400" />}
               >
                 Fire 8-Request Burst
               </Button>

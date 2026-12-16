@@ -225,7 +225,7 @@ export function TargetsPage() {
   const getHealthBadge = (health) => {
     if (!health || health.status === 'unknown') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-800 text-slate-400 border border-slate-700">
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-800 text-neutral-400 border border-neutral-700">
           <HelpCircle className="h-3 w-3" />
           <span>Untested</span>
         </span>
@@ -233,7 +233,7 @@ export function TargetsPage() {
     }
     if (health.status === 'online') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-950/80 text-emerald-400 border border-emerald-800/80">
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-950/80 text-neutral-400 border border-neutral-800/80">
           <CheckCircle2 className="h-3 w-3" />
           <span>Online {health.latencyMs !== null ? `(${health.latencyMs}ms)` : ''}</span>
         </span>
@@ -241,14 +241,14 @@ export function TargetsPage() {
     }
     if (health.status === 'degraded') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-950/80 text-amber-400 border border-amber-800/80">
+        <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-950/80 text-neutral-400 border border-neutral-800/80">
           <AlertTriangle className="h-3 w-3" />
           <span>HTTP {health.statusCode || 'Degraded'}</span>
         </span>
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-950/80 text-rose-400 border border-rose-800/80">
+      <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-neutral-950/80 text-neutral-400 border border-neutral-800/80">
         <XCircle className="h-3 w-3" />
         <span>Offline</span>
       </span>
@@ -271,13 +271,13 @@ export function TargetsPage() {
         {/* Toolbar */}
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
           <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-500" />
+            <Search className="absolute left-3 top-1/2 -tranneutral-y-1/2 h-4 w-4 text-neutral-500" />
             <input
               type="text"
               placeholder="Search targets by name or URL..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-4 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition"
+              className="w-full pl-9 pr-4 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 transition"
             />
           </div>
 
@@ -306,12 +306,12 @@ export function TargetsPage() {
           <Card>
             <CardContent className="p-12 text-center">
               <div className="max-w-md mx-auto space-y-4">
-                <div className="h-12 w-12 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center mx-auto text-indigo-400">
+                <div className="h-12 w-12 rounded-xl bg-neutral-800/60 border border-neutral-700/60 flex items-center justify-center mx-auto text-neutral-400">
                   <Server className="h-6 w-6" />
                 </div>
                 <div>
                   <h4 className="text-sm font-semibold text-white">No targets registered</h4>
-                  <p className="text-xs text-slate-400 mt-1 leading-relaxed">
+                  <p className="text-xs text-neutral-400 mt-1 leading-relaxed">
                     Register an authorized API target to benchmark with native k6. Built-in SSRF validation
                     protects your infrastructure against private IP & cloud metadata attacks.
                   </p>
@@ -327,7 +327,7 @@ export function TargetsPage() {
                       handleOpenCreate();
                       handleFillDemoApi();
                     }}
-                    leftIcon={<Zap className="h-4 w-4 text-indigo-400" />}
+                    leftIcon={<Zap className="h-4 w-4 text-neutral-400" />}
                   >
                     Load Demo API Target
                   </Button>
@@ -338,7 +338,7 @@ export function TargetsPage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredTargets.map((target) => (
-              <Card key={target.id} className="flex flex-col justify-between hover:border-slate-700 transition group">
+              <Card key={target.id} className="flex flex-col justify-between hover:border-neutral-700 transition group">
                 <CardContent className="p-5 space-y-4">
                   {/* Card Header */}
                   <div className="flex items-start justify-between gap-3">
@@ -346,7 +346,7 @@ export function TargetsPage() {
                       <h4 className="text-sm font-semibold text-white tracking-tight flex items-center gap-2">
                         {target.name}
                       </h4>
-                      <p className="text-xs text-slate-400 line-clamp-2">
+                      <p className="text-xs text-neutral-400 line-clamp-2">
                         {target.description || 'No description provided.'}
                       </p>
                     </div>
@@ -354,13 +354,13 @@ export function TargetsPage() {
                   </div>
 
                   {/* Base URL Box */}
-                  <div className="p-2.5 rounded-lg bg-slate-950 border border-slate-800/80 flex items-center justify-between text-xs font-mono text-indigo-300">
+                  <div className="p-2.5 rounded-lg bg-neutral-950 border border-neutral-800/80 flex items-center justify-between text-xs font-mono text-neutral-300">
                     <span className="truncate">{target.baseUrl}</span>
                     <a
                       href={target.baseUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="text-slate-500 hover:text-white transition ml-2 flex-shrink-0"
+                      className="text-neutral-500 hover:text-white transition ml-2 flex-shrink-0"
                       title="Open in new tab"
                     >
                       <ExternalLink className="h-3.5 w-3.5" />
@@ -368,7 +368,7 @@ export function TargetsPage() {
                   </div>
 
                   {/* Headers Preview */}
-                  <div className="flex items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-slate-800/60">
+                  <div className="flex items-center justify-between text-[11px] text-neutral-400 pt-1 border-t border-neutral-800/60">
                     <span>Configured Headers:</span>
                     <span className="font-semibold text-white">
                       {target.defaultHeaders?.length || 0} headers
@@ -376,7 +376,7 @@ export function TargetsPage() {
                   </div>
 
                   {/* Action Buttons */}
-                  <div className="pt-2 flex items-center justify-between gap-2 border-t border-slate-800/60">
+                  <div className="pt-2 flex items-center justify-between gap-2 border-t border-neutral-800/60">
                     <div className="flex items-center gap-1.5">
                       <Button
                         size="sm"
@@ -392,7 +392,7 @@ export function TargetsPage() {
                         size="sm"
                         to={`/tests?targetId=${target.id}`}
                         variant="ghost"
-                        leftIcon={<Play className="h-3.5 w-3.5 text-indigo-400" />}
+                        leftIcon={<Play className="h-3.5 w-3.5 text-neutral-400" />}
                         title="Configure a test run"
                       >
                         Test
@@ -403,7 +403,7 @@ export function TargetsPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenEdit(target)}
-                        className="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded transition"
+                        className="p-1.5 text-neutral-400 hover:text-white hover:bg-neutral-800 rounded transition"
                         title="Edit target"
                       >
                         <Edit2 className="h-3.5 w-3.5" />
@@ -411,7 +411,7 @@ export function TargetsPage() {
                       <button
                         type="button"
                         onClick={() => handleOpenDelete(target)}
-                        className="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-rose-950/40 rounded transition"
+                        className="p-1.5 text-neutral-400 hover:text-neutral-400 hover:bg-neutral-950/40 rounded transition"
                         title="Delete target"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
@@ -448,15 +448,15 @@ export function TargetsPage() {
               </Alert>
             )}
 
-            <div className="flex items-center justify-between p-2 rounded-lg bg-indigo-950/40 border border-indigo-800/40 text-xs text-indigo-300">
+            <div className="flex items-center justify-between p-2 rounded-lg bg-neutral-950/40 border border-neutral-800/40 text-xs text-neutral-300">
               <span className="flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5 text-indigo-400" />
+                <Shield className="h-3.5 w-3.5 text-neutral-400" />
                 <span>Need a ready-to-test endpoint?</span>
               </span>
               <button
                 type="button"
                 onClick={handleFillDemoApi}
-                className="font-semibold text-white underline hover:text-indigo-200"
+                className="font-semibold text-white underline hover:text-neutral-200"
               >
                 Use Demo API
               </button>
@@ -480,20 +480,20 @@ export function TargetsPage() {
             />
 
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-slate-300">Description (Optional)</label>
+              <label className="block text-xs font-medium text-neutral-300">Description (Optional)</label>
               <textarea
                 rows={2}
                 placeholder="Brief notes about this service..."
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
               />
             </div>
 
             {/* Custom Headers Section */}
-            <div className="space-y-2 pt-2 border-t border-slate-800">
+            <div className="space-y-2 pt-2 border-t border-neutral-800">
               <label className="block text-xs font-semibold text-white">Default Headers (Optional)</label>
-              <p className="text-[11px] text-slate-400">
+              <p className="text-[11px] text-neutral-400">
                 Headers automatically attached to probes and load-test requests.
               </p>
 
@@ -503,21 +503,21 @@ export function TargetsPage() {
                   {formData.defaultHeaders.map((header, idx) => (
                     <div
                       key={idx}
-                      className="flex items-center justify-between gap-2 p-1.5 rounded bg-slate-950 border border-slate-800 text-xs"
+                      className="flex items-center justify-between gap-2 p-1.5 rounded bg-neutral-950 border border-neutral-800 text-xs"
                     >
-                      <span className="font-mono text-indigo-300 truncate max-w-[120px]">{header.key}</span>
-                      <span className="font-mono text-slate-400 truncate flex-1">
+                      <span className="font-mono text-neutral-300 truncate max-w-[120px]">{header.key}</span>
+                      <span className="font-mono text-neutral-400 truncate flex-1">
                         {header.isSecret ? '••••••••' : header.value}
                       </span>
                       {header.isSecret && (
-                        <span className="px-1.5 py-0.2 rounded bg-amber-950 text-amber-400 text-[9px] border border-amber-800/80">
+                        <span className="px-1.5 py-0.2 rounded bg-neutral-950 text-neutral-400 text-[9px] border border-neutral-800/80">
                           Secret
                         </span>
                       )}
                       <button
                         type="button"
                         onClick={() => handleRemoveHeader(idx)}
-                        className="text-slate-500 hover:text-rose-400 p-1"
+                        className="text-neutral-500 hover:text-neutral-400 p-1"
                       >
                         <Trash2 className="h-3 w-3" />
                       </button>
@@ -533,21 +533,21 @@ export function TargetsPage() {
                   placeholder="Key (e.g. Authorization)"
                   value={headerInput.key}
                   onChange={(e) => setHeaderInput({ ...headerInput, key: e.target.value })}
-                  className="flex-1 px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-xs text-white"
+                  className="flex-1 px-2.5 py-1.5 bg-neutral-900 border border-neutral-800 rounded text-xs text-white"
                 />
                 <input
                   type="text"
                   placeholder="Value (e.g. Bearer token)"
                   value={headerInput.value}
                   onChange={(e) => setHeaderInput({ ...headerInput, value: e.target.value })}
-                  className="flex-1 px-2.5 py-1.5 bg-slate-900 border border-slate-800 rounded text-xs text-white"
+                  className="flex-1 px-2.5 py-1.5 bg-neutral-900 border border-neutral-800 rounded text-xs text-white"
                 />
-                <label className="flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer select-none">
+                <label className="flex items-center gap-1.5 text-xs text-neutral-400 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={headerInput.isSecret}
                     onChange={(e) => setHeaderInput({ ...headerInput, isSecret: e.target.checked })}
-                    className="rounded bg-slate-900 border-slate-700 text-indigo-600 focus:ring-0"
+                    className="rounded bg-neutral-900 border-neutral-700 text-neutral-600 focus:ring-0"
                   />
                   <span>Mask</span>
                 </label>
@@ -599,12 +599,12 @@ export function TargetsPage() {
             />
 
             <div className="space-y-1">
-              <label className="block text-xs font-medium text-slate-300">Description</label>
+              <label className="block text-xs font-medium text-neutral-300">Description</label>
               <textarea
                 rows={2}
                 value={formData.description}
                 onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                className="w-full px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
+                className="w-full px-3 py-2 bg-neutral-900 border border-neutral-800 rounded-lg text-xs text-white placeholder-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500"
               />
             </div>
           </form>
@@ -627,9 +627,9 @@ export function TargetsPage() {
             </>
           }
         >
-          <p className="text-xs text-slate-300">
+          <p className="text-xs text-neutral-300">
             Deleting <span className="font-semibold text-white">{selectedTarget?.name}</span> (
-            <span className="font-mono text-indigo-300">{selectedTarget?.baseUrl}</span>) will remove its
+            <span className="font-mono text-neutral-300">{selectedTarget?.baseUrl}</span>) will remove its
             configuration from your account. Existing historical test records will retain their immutable configuration snapshot.
           </p>
         </Modal>

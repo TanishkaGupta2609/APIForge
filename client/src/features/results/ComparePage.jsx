@@ -132,12 +132,12 @@ export function ComparePage() {
   // Render Delta Pill
   const renderDeltaPill = (delta, unit = '') => {
     if (!delta || delta.diff == null) {
-      return <span className="text-slate-500 font-mono text-xs">—</span>;
+      return <span className="text-neutral-500 font-mono text-xs">—</span>;
     }
 
     if (delta.diff === 0) {
       return (
-        <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-slate-400 bg-slate-800/60 px-2 py-0.5 rounded border border-slate-700/60">
+        <span className="inline-flex items-center gap-1 text-[11px] font-mono font-medium text-neutral-400 bg-neutral-800/60 px-2 py-0.5 rounded border border-neutral-700/60">
           <Minus className="h-3 w-3" /> 0.0{unit} (0%)
         </span>
       );
@@ -147,10 +147,10 @@ export function ComparePage() {
     const isBad = delta.isImprovement === false;
 
     const bgClass = isGood
-      ? 'bg-emerald-950/60 text-emerald-300 border-emerald-800/60'
+      ? 'bg-neutral-950/60 text-neutral-300 border-neutral-800/60'
       : isBad
-      ? 'bg-rose-950/60 text-rose-300 border-rose-800/60'
-      : 'bg-slate-800/60 text-slate-300 border-slate-700/60';
+      ? 'bg-neutral-950/60 text-neutral-300 border-neutral-800/60'
+      : 'bg-neutral-800/60 text-neutral-300 border-neutral-700/60';
 
     const Icon = isGood ? TrendingUp : TrendingDown;
     const sign = delta.diff > 0 ? '+' : '';
@@ -198,19 +198,19 @@ export function ComparePage() {
         )}
 
         {/* Test Run Selectors Card */}
-        <Card className="bg-slate-900/70 border-slate-800">
+        <Card className="bg-neutral-900/70 border-neutral-800">
           <CardContent className="p-4 sm:p-5">
             <div className="grid grid-cols-1 lg:grid-cols-11 gap-3 items-center">
               {/* Baseline Run Selector */}
               <div className="lg:col-span-5 space-y-1.5">
-                <label className="text-xs font-semibold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-indigo-500" /> Baseline Test Run
+                <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-neutral-500" /> Baseline Test Run
                 </label>
                 <select
                   value={baseRunId}
                   onChange={(e) => setBaseRunId(e.target.value)}
                   disabled={isRunsLoading}
-                  className="w-full px-3 py-2 text-xs bg-slate-950/90 border border-slate-700/80 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-indigo-500 truncate"
+                  className="w-full px-3 py-2 text-xs bg-neutral-950/90 border border-neutral-700/80 rounded-lg text-neutral-100 focus:outline-none focus:ring-1 focus:ring-neutral-500 truncate"
                 >
                   <option value="">Select baseline execution...</option>
                   {availableRuns.map((r) => (
@@ -227,7 +227,7 @@ export function ComparePage() {
                   type="button"
                   onClick={handleSwap}
                   title="Swap baseline and comparison"
-                  className="p-2 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition"
+                  className="p-2 rounded-lg bg-neutral-800/80 hover:bg-neutral-700 text-neutral-300 hover:text-white border border-neutral-700 transition"
                 >
                   <ArrowLeftRight className="h-4 w-4" />
                 </button>
@@ -235,14 +235,14 @@ export function ComparePage() {
 
               {/* Comparison Run Selector */}
               <div className="lg:col-span-5 space-y-1.5">
-                <label className="text-xs font-semibold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-emerald-500" /> Comparison Test Run
+                <label className="text-xs font-semibold text-neutral-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="h-2 w-2 rounded-full bg-neutral-500" /> Comparison Test Run
                 </label>
                 <select
                   value={compareRunId}
                   onChange={(e) => setCompareRunId(e.target.value)}
                   disabled={isRunsLoading}
-                  className="w-full px-3 py-2 text-xs bg-slate-950/90 border border-slate-700/80 rounded-lg text-slate-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 truncate"
+                  className="w-full px-3 py-2 text-xs bg-neutral-950/90 border border-neutral-700/80 rounded-lg text-neutral-100 focus:outline-none focus:ring-1 focus:ring-neutral-500 truncate"
                 >
                   <option value="">Select comparison execution...</option>
                   {availableRuns.map((r) => (
@@ -259,21 +259,21 @@ export function ComparePage() {
         {/* Loading state */}
         {isLoading ? (
           <div className="space-y-4">
-            <Skeleton className="h-20 w-full rounded-xl bg-slate-800/60" />
+            <Skeleton className="h-20 w-full rounded-xl bg-neutral-800/60" />
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Skeleton className="h-44 rounded-xl bg-slate-800/40" />
-              <Skeleton className="h-44 rounded-xl bg-slate-800/40" />
+              <Skeleton className="h-44 rounded-xl bg-neutral-800/40" />
+              <Skeleton className="h-44 rounded-xl bg-neutral-800/40" />
             </div>
-            <Skeleton className="h-80 w-full rounded-xl bg-slate-800/40" />
+            <Skeleton className="h-80 w-full rounded-xl bg-neutral-800/40" />
           </div>
         ) : !comparison ? (
-          <Card className="bg-slate-900/50 border-slate-800 text-center p-12">
+          <Card className="bg-neutral-900/50 border-neutral-800 text-center p-12">
             <div className="max-w-md mx-auto space-y-3">
-              <div className="h-12 w-12 rounded-xl bg-slate-800/60 border border-slate-700/60 flex items-center justify-center mx-auto text-slate-400">
+              <div className="h-12 w-12 rounded-xl bg-neutral-800/60 border border-neutral-700/60 flex items-center justify-center mx-auto text-neutral-400">
                 <ArrowLeftRight className="h-6 w-6" />
               </div>
               <h4 className="text-sm font-semibold text-white">Select two test runs to compare</h4>
-              <p className="text-xs text-slate-400 leading-relaxed">
+              <p className="text-xs text-neutral-400 leading-relaxed">
                 Choose a baseline run and a comparison run from the selectors above to evaluate
                 throughput differences, latency regressions, and failure rates.
               </p>
@@ -282,28 +282,28 @@ export function ComparePage() {
         ) : (
           <div className="space-y-6">
             {/* Compatibility and Summary Banner */}
-            <Card className="bg-slate-900/80 border-slate-800">
+            <Card className="bg-neutral-900/80 border-neutral-800">
               <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
                 <div className="space-y-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-slate-400">Compatibility Rating:</span>
+                    <span className="text-xs font-semibold text-neutral-400">Compatibility Rating:</span>
                     <span
                       className={`text-[11px] font-mono uppercase font-bold px-2 py-0.5 rounded border ${
                         comparison.compatibility?.rating === 'HIGH'
-                          ? 'bg-emerald-950/80 text-emerald-300 border-emerald-800/80'
+                          ? 'bg-neutral-950/80 text-neutral-300 border-neutral-800/80'
                           : comparison.compatibility?.rating === 'MODERATE'
-                          ? 'bg-amber-950/80 text-amber-300 border-amber-800/80'
-                          : 'bg-rose-950/80 text-rose-300 border-rose-800/80'
+                          ? 'bg-neutral-950/80 text-neutral-300 border-neutral-800/80'
+                          : 'bg-neutral-950/80 text-neutral-300 border-neutral-800/80'
                       }`}
                     >
                       {comparison.compatibility?.rating} Compatibility
                     </span>
                   </div>
-                  <p className="text-xs text-slate-200 font-medium">
+                  <p className="text-xs text-neutral-200 font-medium">
                     {comparison.summary}
                   </p>
                   {comparison.compatibility?.notes?.length > 0 && (
-                    <p className="text-[11px] text-slate-400">
+                    <p className="text-[11px] text-neutral-400">
                       {comparison.compatibility.notes.join(' ')}
                     </p>
                   )}
@@ -333,41 +333,41 @@ export function ComparePage() {
             {/* Side-by-Side Configuration Profiles */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {/* Baseline Profile */}
-              <Card className="bg-slate-900/60 border-slate-800">
-                <CardHeader className="pb-3 border-b border-slate-800">
+              <Card className="bg-neutral-900/60 border-neutral-800">
+                <CardHeader className="pb-3 border-b border-neutral-800">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-sm text-indigo-300 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-indigo-500" />
+                    <CardTitle className="text-sm text-neutral-300 flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-neutral-500" />
                       Baseline: {comparison.baseRun?.name}
                     </CardTitle>
                     <Badge status={comparison.baseRun?.status} size="sm" />
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 space-y-2 text-xs">
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Target URL:</span>
-                    <span className="text-slate-200 font-mono truncate max-w-[220px]">
+                    <span className="text-neutral-200 font-mono truncate max-w-[220px]">
                       {comparison.baseRun?.target?.baseUrl || '—'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Endpoint:</span>
-                    <span className="text-slate-200 font-mono">
-                      <strong className="text-indigo-400 mr-1">
+                    <span className="text-neutral-200 font-mono">
+                      <strong className="text-neutral-400 mr-1">
                         {comparison.baseRun?.configuration?.method || 'GET'}
                       </strong>
                       {comparison.baseRun?.configuration?.endpoint || '/'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Workload:</span>
-                    <span className="text-slate-200 font-mono">
+                    <span className="text-neutral-200 font-mono">
                       {comparison.baseRun?.configuration?.vus} VUs · {comparison.baseRun?.configuration?.duration}s duration
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Executed:</span>
-                    <span className="text-slate-300">
+                    <span className="text-neutral-300">
                       {new Date(comparison.baseRun?.createdAt).toLocaleString()}
                     </span>
                   </div>
@@ -375,41 +375,41 @@ export function ComparePage() {
               </Card>
 
               {/* Comparison Profile */}
-              <Card className="bg-slate-900/60 border-slate-800">
-                <CardHeader className="pb-3 border-b border-slate-800">
+              <Card className="bg-neutral-900/60 border-neutral-800">
+                <CardHeader className="pb-3 border-b border-neutral-800">
                   <div className="flex items-center justify-between">
-                    <CardTitle className="text-sm text-emerald-300 flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <CardTitle className="text-sm text-neutral-300 flex items-center gap-2">
+                      <span className="h-2 w-2 rounded-full bg-neutral-500" />
                       Comparison: {comparison.compareRun?.name}
                     </CardTitle>
                     <Badge status={comparison.compareRun?.status} size="sm" />
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 space-y-2 text-xs">
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Target URL:</span>
-                    <span className="text-slate-200 font-mono truncate max-w-[220px]">
+                    <span className="text-neutral-200 font-mono truncate max-w-[220px]">
                       {comparison.compareRun?.target?.baseUrl || '—'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Endpoint:</span>
-                    <span className="text-slate-200 font-mono">
-                      <strong className="text-emerald-400 mr-1">
+                    <span className="text-neutral-200 font-mono">
+                      <strong className="text-neutral-400 mr-1">
                         {comparison.compareRun?.configuration?.method || 'GET'}
                       </strong>
                       {comparison.compareRun?.configuration?.endpoint || '/'}
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Workload:</span>
-                    <span className="text-slate-200 font-mono">
+                    <span className="text-neutral-200 font-mono">
                       {comparison.compareRun?.configuration?.vus} VUs · {comparison.compareRun?.configuration?.duration}s duration
                     </span>
                   </div>
-                  <div className="flex justify-between text-slate-400">
+                  <div className="flex justify-between text-neutral-400">
                     <span>Executed:</span>
-                    <span className="text-slate-300">
+                    <span className="text-neutral-300">
                       {new Date(comparison.compareRun?.createdAt).toLocaleString()}
                     </span>
                   </div>
@@ -419,21 +419,21 @@ export function ComparePage() {
 
             {/* Performance Delta Metric Cards Grid */}
             <div>
-              <h3 className="text-sm font-semibold text-slate-200 uppercase tracking-wider mb-3">
+              <h3 className="text-sm font-semibold text-neutral-200 uppercase tracking-wider mb-3">
                 Key Performance Deltas
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 {/* Average Latency */}
-                <Card className="bg-slate-900/70 border-slate-800">
+                <Card className="bg-neutral-900/70 border-neutral-800">
                   <CardContent className="p-4 space-y-2">
-                    <p className="text-xs text-slate-400 font-medium">Average Response Time</p>
+                    <p className="text-xs text-neutral-400 font-medium">Average Response Time</p>
                     <div className="flex items-baseline justify-between">
                       <span className="text-base font-bold text-white font-mono">
                         {comparison.deltas?.avgLatency?.compare != null
                           ? `${comparison.deltas.avgLatency.compare}ms`
                           : '—'}
                       </span>
-                      <span className="text-xs text-slate-400 font-mono">
+                      <span className="text-xs text-neutral-400 font-mono">
                         Base: {comparison.deltas?.avgLatency?.base ?? '—'}ms
                       </span>
                     </div>
@@ -442,16 +442,16 @@ export function ComparePage() {
                 </Card>
 
                 {/* 95th Percentile Latency */}
-                <Card className="bg-slate-900/70 border-slate-800">
+                <Card className="bg-neutral-900/70 border-neutral-800">
                   <CardContent className="p-4 space-y-2">
-                    <p className="text-xs text-slate-400 font-medium">95th Percentile (p95)</p>
+                    <p className="text-xs text-neutral-400 font-medium">95th Percentile (p95)</p>
                     <div className="flex items-baseline justify-between">
                       <span className="text-base font-bold text-white font-mono">
                         {comparison.deltas?.p95Latency?.compare != null
                           ? `${comparison.deltas.p95Latency.compare}ms`
                           : '—'}
                       </span>
-                      <span className="text-xs text-slate-400 font-mono">
+                      <span className="text-xs text-neutral-400 font-mono">
                         Base: {comparison.deltas?.p95Latency?.base ?? '—'}ms
                       </span>
                     </div>
@@ -460,16 +460,16 @@ export function ComparePage() {
                 </Card>
 
                 {/* Throughput (RPS) */}
-                <Card className="bg-slate-900/70 border-slate-800">
+                <Card className="bg-neutral-900/70 border-neutral-800">
                   <CardContent className="p-4 space-y-2">
-                    <p className="text-xs text-slate-400 font-medium">Requests Per Second</p>
+                    <p className="text-xs text-neutral-400 font-medium">Requests Per Second</p>
                     <div className="flex items-baseline justify-between">
                       <span className="text-base font-bold text-white font-mono">
                         {comparison.deltas?.requestsPerSecond?.compare != null
                           ? `${comparison.deltas.requestsPerSecond.compare} req/s`
                           : '—'}
                       </span>
-                      <span className="text-xs text-slate-400 font-mono">
+                      <span className="text-xs text-neutral-400 font-mono">
                         Base: {comparison.deltas?.requestsPerSecond?.base ?? '—'}
                       </span>
                     </div>
@@ -478,16 +478,16 @@ export function ComparePage() {
                 </Card>
 
                 {/* Failure Rate */}
-                <Card className="bg-slate-900/70 border-slate-800">
+                <Card className="bg-neutral-900/70 border-neutral-800">
                   <CardContent className="p-4 space-y-2">
-                    <p className="text-xs text-slate-400 font-medium">Error / Failure Rate</p>
+                    <p className="text-xs text-neutral-400 font-medium">Error / Failure Rate</p>
                     <div className="flex items-baseline justify-between">
                       <span className="text-base font-bold text-white font-mono">
                         {comparison.deltas?.failureRate?.compare != null
                           ? `${(comparison.deltas.failureRate.compare * 100).toFixed(2)}%`
                           : '0.00%'}
                       </span>
-                      <span className="text-xs text-slate-400 font-mono">
+                      <span className="text-xs text-neutral-400 font-mono">
                         Base: {comparison.deltas?.failureRate?.base != null
                           ? `${(comparison.deltas.failureRate.base * 100).toFixed(2)}%`
                           : '0%'}
@@ -500,10 +500,10 @@ export function ComparePage() {
             </div>
 
             {/* Visual Bar Chart Comparison */}
-            <Card className="bg-slate-900/60 border-slate-800">
+            <Card className="bg-neutral-900/60 border-neutral-800">
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm text-slate-100 flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-indigo-400" /> Latency Percentiles Comparison
+                <CardTitle className="text-sm text-neutral-100 flex items-center gap-2">
+                  <Zap className="h-4 w-4 text-neutral-400" /> Latency Percentiles Comparison
                 </CardTitle>
                 <CardDescription className="text-xs">
                   Side-by-side comparison across Min, Median, Average, p90, p95, and Max response times (ms)
@@ -516,25 +516,25 @@ export function ComparePage() {
                       data={getPercentilesChartData()}
                       margin={{ top: 20, right: 30, left: 10, bottom: 10 }}
                     >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.4} />
-                      <XAxis dataKey="metric" stroke="#94A3B8" fontSize={11} tickLine={false} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#404040" opacity={0.4} />
+                      <XAxis dataKey="metric" stroke="#A3A3A3" fontSize={11} tickLine={false} />
                       <YAxis
-                        stroke="#94A3B8"
+                        stroke="#A3A3A3"
                         fontSize={11}
                         tickLine={false}
                         unit="ms"
                       />
                       <Tooltip
                         contentStyle={{
-                          backgroundColor: '#0F172A',
-                          borderColor: '#334155',
+                          backgroundColor: '#090909',
+                          borderColor: '#404040',
                           borderRadius: '8px',
                           fontSize: '12px',
                         }}
                       />
                       <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                      <Bar dataKey="Baseline" fill="#6366F1" radius={[4, 4, 0, 0]} name={comparison.baseRun?.name || 'Baseline'} />
-                      <Bar dataKey="Comparison" fill="#10B981" radius={[4, 4, 0, 0]} name={comparison.compareRun?.name || 'Comparison'} />
+                      <Bar dataKey="Baseline" fill="#D4D4D4" radius={[4, 4, 0, 0]} name={comparison.baseRun?.name || 'Baseline'} />
+                      <Bar dataKey="Comparison" fill="#737373" radius={[4, 4, 0, 0]} name={comparison.compareRun?.name || 'Comparison'} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
