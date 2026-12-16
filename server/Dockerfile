@@ -1,5 +1,5 @@
 # APIForge Backend Production Dockerfile
-FROM node:20-bullseye-slim
+FROM node:20-bookworm-slim
 
 # Install CA certificates and curl to fetch official k6 binary
 RUN apt-get update && apt-get install -y --no-install-recommends \
