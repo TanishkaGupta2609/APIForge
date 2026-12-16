@@ -29,7 +29,7 @@ services:
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - MONGODB_URI=mongodb://mongo:27017/apiforge
+      - MONGODB_URI=${MONGODB_URI:-mongodb://mongo:27017/apiforge}
       - JWT_SECRET=${JWT_SECRET:?Set JWT_SECRET in the project .env file}
       - CREDENTIAL_ENCRYPTION_KEY=${CREDENTIAL_ENCRYPTION_KEY:?Set CREDENTIAL_ENCRYPTION_KEY in the project .env file}
       - CLIENT_URL=http://localhost:3000
