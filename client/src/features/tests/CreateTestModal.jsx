@@ -19,7 +19,7 @@ export function CreateTestModal({ isOpen, onClose, onTestCreated }) {
   const [targetId, setTargetId] = useState('');
   const [name, setName] = useState('');
   const [method, setMethod] = useState('GET');
-  const [endpoint, setEndpoint] = useState('/api/ping');
+  const [endpoint, setEndpoint] = useState('/api/demo/ping');
   const [headers, setHeaders] = useState([{ key: 'Content-Type', value: 'application/json' }]);
   const [body, setBody] = useState('');
   const [bodyFormat, setBodyFormat] = useState('json');

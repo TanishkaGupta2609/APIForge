@@ -43,11 +43,11 @@ export function StatusCodePieChart({ data = [] }) {
             cy="50%"
             innerRadius={55}
             outerRadius={80}
-            paddingAngle={3}
+            paddingAngle={data.length > 1 ? 3 : 0}
             dataKey="count"
           >
             {data.map((entry, index) => (
-              <Cell key={`cell-${index}`} fill={monochrome[index % monochrome.length]} />
+              <Cell key={`cell-${index}`} fill={entry.color || monochrome[index % monochrome.length]} />
             ))}
           </Pie>
           <Tooltip content={<CustomTooltip />} />
